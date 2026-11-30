@@ -171,6 +171,10 @@ a{color:inherit;text-underline-offset:3px}
 .coupon.registering #guest-form{margin-top:18px}
 .coupon-cocktail{object-fit:contain;border-radius:0;filter:drop-shadow(2px 6px 5px #20355520)}
 .age-note{margin-top:18px}
-/* Original intro composition with the transparent client logo. */
-.hero-logo{width:78%;left:11%;background:none;padding:0;border:0;box-shadow:none;pointer-events:none}
-.age-note{margin-top:10px}
+/* Preserve the original home screen without changing the game or rewards. */
+body:has(#intro:not([hidden])){background:#070c14}
+.table:not(.in-game){background:#142438;border:0}
+.intro{--ivory:#f2eee4;color:var(--ivory)}
+.intro-felt-logo{display:none}
+.table:not(.in-game) .felt-logo{display:none}
+.table:not(.in-game) .intro-felt-logo{display:block;opacity:.48;border-radius:0;mix-blend-mode:screen}
