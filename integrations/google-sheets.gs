@@ -55,6 +55,7 @@ function doPost(e) {
         guestEvents.filter(record=>record[2]==='google').length
       ]]);
       sheet.getRange(row,7).setNumberFormat('yyyy-mm-dd hh:mm:ss');
+      sheet.getRange(row,10,1,2).setValues([[text(data.reward),text(data.handId)]]);
     }
     SpreadsheetApp.flush();
     return output({ok:true});

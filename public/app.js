@@ -35,6 +35,7 @@ let busy = false;
 let guestToken;
 let walletEnabled = false;
 let claimId;
+let walletRequestId;
 fetch('/api/guest').then(r => r.json()).then(config => { walletEnabled = config.appleWalletEnabled === true; }).catch(() => {});
 
 function cardFace(code) {
@@ -135,6 +136,7 @@ function showCoupon() {
     coupon.classList.remove('registering');
     claimId = hand.id;
     guestToken = null;
+    walletRequestId = null;
     byId('guest-form').hidden = true;
     byId('wallet-step').hidden = true;
     byId('claim').hidden = false;
@@ -268,10 +270,17 @@ byId('apple-wallet').addEventListener('click', async () => {
   const button = byId('apple-wallet');
   if (button.disabled) return;
   button.disabled = true;
+  walletRequestId ||= crypto.randomUUID();
   try {
-    const res = await fetch('/api/wallet', {method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({guestToken,handId:hand.id,platform:'apple',requestId:crypto.randomUUID()})});
+    const res = await fetch('/api/wallet', {method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({guestToken,handId:hand.id,platform:'apple',requestId:walletRequestId})});
     const result = await res.json();
     if (!res.ok) throw new Error(result.error || 'Please try again.');
+    if (result.reward && rewards[result.reward]) {
+      byId('reward').textContent = rewards[result.reward][1];
+      byId('reward-detail').textContent = rewards[result.reward][2];
+    }
+    byId('wallet-status').textContent = result.reused ? 'Your existing reward is ready to add again.' : 'Opening your Apple Wallet pass…';
+    walletRequestId = null;
     location.assign(result.url);
   } catch(error) { byId('wallet-status').textContent = error.message; }
   finally { button.disabled = false; }

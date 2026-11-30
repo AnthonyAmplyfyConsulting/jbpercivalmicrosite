@@ -1,9 +1,10 @@
-// Pass issuance and the redemption service are the next integration phase.
-// Do not record a wallet request or claim a pass was saved before delivery exists.
+import { handleWallet } from '../lib/wallet-api.js';
+import { couponStore } from '../lib/coupon-store.js';
+import { identityFromEnv, signPass } from '../lib/apple-pass.js';
+
 export default {
-  fetch() {
-    return Response.json({error:'Wallet saving is coming soon. Your details are saved.'}, {
-      status:501,headers:{'cache-control':'no-store'}
-    });
+  fetch(request) {
+    const env=process.env;
+    return handleWallet(request,env,{store:couponStore(env),identity:()=>identityFromEnv(env),sign:signPass});
   }
 };

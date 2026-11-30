@@ -2,5 +2,13 @@
   "name": "jb-percival-blackjack",
   "private": true,
   "type": "module",
-  "scripts": {"dev":"node scripts/preview.mjs", "build":"node scripts/build.mjs", "test":"node --test"}
+  "scripts": {
+    "dev": "node scripts/preview.mjs",
+    "build": "node scripts/build.mjs",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "fflate": "^0.8.3",
+    "node-forge": "^1.4.4"
+  }
 }

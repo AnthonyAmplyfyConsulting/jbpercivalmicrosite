@@ -1,4 +1,5 @@
 import { publicHand } from './game.js';
+import { walletConfigured } from './wallet-config.js';
 
 export const consentVersion = 'jbp-sms-2026-11-30';
 export const events = ['Vinyl Night', 'House Happy Hour', 'Karaoke', 'Other'];
@@ -53,7 +54,7 @@ export async function sheetsEvent(env, payload) {
 }
 
 export async function handleGuest(request, store, env, sync = sheetsEvent) {
-  if (request.method === 'GET') return json({appleWalletEnabled: false});
+  if (request.method === 'GET') return json({appleWalletEnabled: walletConfigured(env)});
   if (request.method !== 'POST') return json({error:'Method not allowed.'},405);
   if (request.headers.get('origin') && request.headers.get('origin') !== new URL(request.url).origin) return json({error:'Invalid request origin.'},403);
   if (!env.GOOGLE_SHEETS_WEBHOOK_URL || !env.GOOGLE_SHEETS_WEBHOOK_SECRET || !env.GUEST_TOKEN_SECRET) {
@@ -70,7 +71,7 @@ export async function handleGuest(request, store, env, sync = sheetsEvent) {
     if (!hand || hand.id !== data.handId || hand.revision !== data.revision || !hand.outcome || hand.outcome === 'push') return json({error:'Finish your hand before saving a reward.'},409);
     const recordedAt = new Date().toISOString();
     await sync(env,{action:'guest',...guest,handId:hand.id,reward:hand.outcome,recordedAt});
-    const guestToken = await signGuest({phone:guest.phone,handId:hand.id,exp:Date.now()+86400000},env.GUEST_TOKEN_SECRET);
+    const guestToken = await signGuest({purpose:'guest',phone:guest.phone,name:guest.name,handId:hand.id,reward:hand.outcome,exp:Date.now()+86400000},env.GUEST_TOKEN_SECRET);
     return json({ok:true,guestToken});
   } catch {
     return json({error:'We couldn’t save your details. Please try again.'},503);

@@ -41,27 +41,47 @@ Concurrent writes use a ScriptLock. Name and phone cells are written as literal
 text to prevent formula injection. SMS consent has a timestamp and copy version.
 No guest data or credentials belong in Git or browser local storage.
 
-## Wallet integration boundary
+## Apple Wallet and redemption
 
-Pass signing, Google Wallet and redemption are deliberately unfinished in this
-phase. `/api/wallet` returns 501 and `/api/guest` advertises
-`appleWalletEnabled: false`. The prepared official, unmodified Apple badge stays
-hidden until there is a compatible signed pass to deliver. Do not expose a fake
-success state or fabricate a redeemable coupon/QR.
+Apple Wallet uses the registered identifier `pass.com.amplyfyconsulting.jbpercival`.
+The signing service reads the certificate and private key from the private Vercel
+variables `APPLE_WALLET_P12_BASE64` and `APPLE_WALLET_P12_PASSWORD`. It verifies
+that the certificate has the correct Pass Type ID, matches its private key,
+is current, and chains to Apple's bundled public WWDR G4 certificate.
+The Team ID comes from the signing certificate.
 
-Next phase: sign and persist a pass associated with the verified guest/hand,
-then call `sheetsEvent` with `action: 'wallet-request'`, normalized phone,
-platform (`apple` or `google`), hand ID and a server-generated stable request UUID.
-Retry a failed sync with the same UUID. Re-adding an existing valid pass must
-remain allowed. WalletEvents is a hidden idempotency ledger, and the Guests tally
-is recomputed under the same lock. An issued pass request is not proof of a
-successful Wallet save. Apple registration callbacks can be tracked separately
-when pass web services are implemented.
+Set `COUPON_REDEMPTION_PIN` to a strong staff-only code of at least 8 characters.
+Wallet availability remains false until signing, storage, Sheet sync, guest-token
+and redemption settings are all present. The official Apple badge then appears
+after the guest saves their details. Google Wallet remains a later integration.
 
-Before launch, enforce the one-play-per-phone-per-week policy on the server,
-issue 14-day expiry, and implement authenticated staff redemption with atomic
-single-use status. This phase shows the coupon design only. Do not treat the
-preview reward code as a live redeemable coupon.
+`POST /api/wallet` accepts a signed guest token and issues a durable coupon in
+Redis. The reward comes from server-authoritative game state captured in that
+token. One coupon is issued per phone per rolling 7-day period; repeated requests
+return the same coupon and original 14-day expiration. Phone identity keys use
+HMACs. The Sheet keeps one guest row and counts separate pass preparation requests.
+Keep the request UUID unchanged when retrying a failed request so the Sheet
+ledger does not double-count retries. These are issuance-request counts, not
+proof that the visitor completed the Apple Wallet save dialog.
+
+`GET /api/wallet?token=...` returns a signed `.pkpass` using a purpose-specific,
+one-hour download token. The pass has native fields for the reward, guest name
+and expiration plus the client's logo and an HTTPS redemption QR. No guest phone
+number is put in the QR or public redemption response. Keep the certificate and
+password out of chat, Library uploads, Git, logs and public assets.
+
+The QR opens `/redeem.html`. Staff apply the discount at the POS and enter their
+code to redeem. `POST /api/redeem` checks that code and atomically marks the coupon
+used in Redis. Retries cannot redeem it twice. Ten staff authorization attempts
+are allowed per coupon per 15 minutes. Expiration is checked on the server.
+Re-adding a redeemed pass delivers its voided state. Automatic push updates to
+passes already saved on devices require Apple's pass web-service/APNs phase;
+redemption status is always checked live at the QR destination.
+
+Before enabling production, redeploy the current Apps Script source, configure
+its matching private Vercel settings, then test one real Apple-signed pass on an
+iPhone. Tests use a synthetic signing identity and verify the detached CMS
+signature with OpenSSL. They do not substitute for the on-device Apple test.
 
 ## Development
 
