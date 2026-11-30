@@ -25,7 +25,7 @@ test('only an opening natural earns blackjack, and matching naturals push', () =
   assert.equal(withCards('JS', 'AH', '9D', 'QS').outcome, 'loss');
   const round = withCards('7S', '9D', '4D', '8S', 'KD');
   act(round, 'hit');
-  assert.equal(round.outcome, 'win');
+  assert.equal(round.outcome, 'twentyone');
 });
 
 test('dealer stands on soft 17; dealer draws at 16; player bust ends the hand', () => {

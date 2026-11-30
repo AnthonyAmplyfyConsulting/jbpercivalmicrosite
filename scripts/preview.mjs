@@ -26,7 +26,7 @@ createServer(async (req, res) => {
       method: req.method, headers: req.headers,
       body: body.length ? Buffer.concat(body) : undefined
     });
-    const response = await worker.fetch(request, { DB });
+    const response = await worker.fetch(request, { ...process.env, DB });
     res.writeHead(response.status, Object.fromEntries(response.headers));
     res.end(Buffer.from(await response.arrayBuffer()));
   } catch (error) {

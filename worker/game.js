@@ -31,9 +31,9 @@ export function score(cards) {
 }
 
 function finish(round, outcome, reason) {
-  round.outcome = outcome;
+  round.outcome = outcome === 'win' && score(round.player) === 21 ? 'twentyone' : outcome;
   round.reason = reason;
-  round.code = crypto.randomUUID().slice(0, 8).toUpperCase();
+  if (outcome !== 'push') round.code = crypto.randomUUID().slice(0, 8).toUpperCase();
 }
 
 export function deal(deck = shuffledDeck()) {

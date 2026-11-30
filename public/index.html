@@ -12,7 +12,7 @@
 <body>
   <main class="table" id="table">
     <div class="scenery" aria-hidden="true">
-      <img class="felt-logo" src="/logo.png" alt="">
+      <img class="felt-logo" src="/logo-navy.jpg" alt="">
       <svg class="felt-arc" viewBox="0 0 400 85" preserveAspectRatio="none"><path d="M-12 4 Q200 145 412 4"/></svg>
     </div>
     <header><button class="text-button" id="rules">Rules</button></header>
@@ -37,12 +37,14 @@
           <div class="sign">
             <div class="sign-inner"><h1>Blackjack</h1></div>
           </div>
-          <img class="hero-logo" src="/logo.png" alt="J.B. Percival Co. Craft Cocktails">
+          <img class="hero-logo" src="/logo.jpg" alt="J.B. Percival Co. Craft Cocktails">
         </div>
         <div class="hero-cards" id="hero-cards" aria-hidden="true"></div>
       </div>
       <button class="deco play" id="play"><span>Play a Hand</span></button>
-      <p class="free">Free to play</p>
+      <p class="free">Your next round starts here.</p>
+      <p class="intro-note">One hand. A little luck. Something from the house.</p>
+      <p class="age-note">Free to play · 21+</p>
     </section>
     <p class="status" id="status" role="status"></p>
   </main>
@@ -54,11 +56,13 @@
       <h2>House Rules</h2>
       <p>Get closer to 21 than the dealer without going over. Face cards count as 10. An ace counts as 1 or 11, whichever works best for your hand.</p>
       <p>Hit to take a card, or stand to keep your total. The dealer draws to 16 and stands on every 17, including soft 17. A total of 21 ends your turn automatically.</p>
-      <p>An ace and a ten-value card on the opening deal is blackjack. If both hands have blackjack, it’s a push. This table uses one freshly shuffled 52-card deck per hand and plays with Hit and Stand.</p>
+      <p>An ace and a ten-value card on the opening deal is blackjack. Any push is a free redeal, including matching blackjacks. This table uses one freshly shuffled 52-card deck per hand and plays with Hit and Stand.</p>
       <dl class="reward-rules">
-        <div><dt>Blackjack</dt><dd>Free drink</dd></div>
-        <div><dt>Win</dt><dd>10% off</dd></div>
-        <div><dt>Loss or push</dt><dd>5% off</dd></div>
+        <div><dt>Blackjack</dt><dd>50% off a house original or draft</dd></div>
+        <div><dt>Hit 21 & win</dt><dd>Buy any drink, get 50% off a house original or draft</dd></div>
+        <div><dt>Win</dt><dd>$4 off a house original or draft</dd></div>
+        <div><dt>Lose</dt><dd>$2 off a house original or draft</dd></div>
+        <div><dt>Push</dt><dd>Free redeal</dd></div>
       </dl>
       <button class="deco" data-close><span>Back to table</span></button>
     </div>
@@ -67,21 +71,51 @@
   <dialog id="coupon" class="panel coupon" aria-labelledby="reward">
     <div class="panel-inner">
       <button class="close" aria-label="Close reward" data-close>×</button>
-      <img src="/logo.png" alt="J.B. Percival Co." class="coupon-logo">
+      <img src="/logo.jpg" alt="J.B. Percival Co. Craft Cocktails" class="coupon-logo">
       <div class="coupon-feature">
         <div>
           <p id="outcome" class="eyebrow"></p>
           <h2 id="reward"></h2>
-          <p class="coupon-welcome">A little something from the bar.</p>
+          <p id="reward-detail" class="coupon-welcome">On a house original or draft.</p>
         </div>
-        <img class="coupon-cocktail" src="/cocktail.webp" alt="" decoding="async">
+        <img class="coupon-cocktail" src="/cocktail.webp" alt="A cocktail in a cut-crystal glass" decoding="async">
       </div>
       <div class="coupon-ticket">
         <p id="reason"></p>
         <div class="coupon-code"><small>Reward code</small><strong id="code"></strong></div>
-        <p class="demo-label">Preview coupon</p>
+        <p class="reward-terms">One drink · Valid for 14 days · One coupon per check</p>
       </div>
-      <button class="deco" id="replay"><span>Play again</span></button>
+      <section id="claim-section" aria-label="Save your reward">
+        <button class="deco filled" id="claim"><span>Make it yours</span></button>
+        <form id="guest-form" hidden>
+          <h3>A little introduction?</h3>
+          <p class="form-intro">Your reward, with your name on it.</p>
+          <label for="guest-name">Your name</label>
+          <input id="guest-name" name="name" autocomplete="name" maxlength="80" required placeholder="First and last name">
+          <label for="guest-phone">Mobile number</label>
+          <input id="guest-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="24" required placeholder="(203) 555-0123">
+          <label for="guest-event">Which event would you most likely come to?</label>
+          <select id="guest-event" name="event" required>
+            <option value="">Pick your kind of night</option>
+            <option>Vinyl Night</option><option>House Happy Hour</option><option>Karaoke</option><option>Other</option>
+          </select>
+          <label class="check-label"><input type="checkbox" name="age" required><span>I’m 21 or older.</span></label>
+          <label class="check-label consent"><input type="checkbox" name="smsConsent" required><span>I agree to receive recurring promotional texts from J.B. Percival Co., including automated messages, at the number provided. Consent is not a condition of purchase. Message frequency varies. Message and data rates may apply. Reply STOP to opt out or HELP for help.</span></label>
+          <p class="form-links"><a href="/terms.html" target="_blank" rel="noopener">Reward terms</a> · <a href="/privacy.html" target="_blank" rel="noopener">Privacy</a></p>
+          <button type="submit" class="deco filled" id="save-guest"><span>Save my details</span></button>
+          <p id="form-status" role="status" aria-live="polite"></p>
+        </form>
+        <div id="wallet-step" hidden>
+          <h3 id="wallet-title">Your reward is ready.</h3>
+          <p id="wallet-message"></p>
+          <div class="wallet-badge-space" id="wallet-badge-space" hidden>
+            <button id="apple-wallet" class="wallet-button" aria-label="Add to Apple Wallet"><img src="/add-to-apple-wallet.svg" alt="Add to Apple Wallet" width="160" height="48"></button>
+          </div>
+          <p class="wallet-note" id="wallet-note">Wallet saving is coming soon. This reward preview cannot be redeemed yet.</p>
+          <p id="wallet-status" role="status"></p>
+        </div>
+      </section>
+      <button class="deco" id="replay" hidden><span>Deal again</span></button>
     </div>
   </dialog>
 </body>

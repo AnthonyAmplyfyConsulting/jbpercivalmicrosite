@@ -1,6 +1,6 @@
 @font-face{font-family:Cormorant;src:url('/cormorant.woff2') format('woff2');font-display:swap}
 @font-face{font-family:Poiret;src:url('/poiret.woff2') format('woff2');font-display:swap}
-:root{color-scheme:dark;--ink:#0e1928;--ivory:#f2eee4;--silver:#b6bfcc;--muted:#c8ccd3;--deco:polygon(0 20%,2% 20%,2% 10%,4% 10%,4% 0,96% 0,96% 10%,98% 10%,98% 20%,100% 20%,100% 80%,98% 80%,98% 90%,96% 90%,96% 100%,4% 100%,4% 90%,2% 90%,2% 80%,0 80%);}
+:root{color-scheme:dark;--ink:#203555;--ivory:#fff;--silver:#cfe1e5;--muted:#cfe1e5;--deco:polygon(0 20%,2% 20%,2% 10%,4% 10%,4% 0,96% 0,96% 10%,98% 10%,98% 20%,100% 20%,100% 80%,98% 80%,98% 90%,96% 90%,96% 100%,4% 100%,4% 90%,2% 90%,2% 80%,0 80%);}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{margin:0;color:var(--ivory);background:#070c14;font:1.2rem Cormorant,Georgia,serif}
@@ -121,3 +121,60 @@ h2{font-weight:400;margin:0 0 7px;font-size:clamp(1.2rem,4.8vw,1.65rem);text-sha
 @keyframes reveal{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}
 @media(max-height:650px){.hero{max-width: min(95%,390px);margin-bottom:13px}.hero-cards .card{width:19%}.actions{bottom:10%}.intro{padding-top:47px}.sign-inner{padding-bottom:8%}.status{font-size:.9rem}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.001ms!important}}
+/* J.B. Percival's navy, white and stepped Art Deco identity. */
+.table{background:#203555}
+.hero-logo{background:white;padding:8px 12px;width:56%;left:22%;border:2px solid #0c1421;box-shadow:0 0 0 3px #cfe1e5;filter:none}
+.felt-logo{mix-blend-mode:normal;opacity:.55;border-radius:50%}
+.intro-note{font-size:1.05rem;text-align:center;margin:12px 0 8px;max-width:290px;line-height:1.3;color:#cfe1e5}
+.age-note{font: .875rem Arial,sans-serif;letter-spacing:.06em;margin:8px}
+.panel{width:min(94%,480px)}
+.panel .eyebrow{font-size:.875rem;letter-spacing:.1em;line-height:1.4}
+.reward-rules div{gap:18px;text-align:left;padding:10px 0;font-size:1rem;line-height:1.3}
+.reward-rules dd{max-width:65%;text-align:right}
+.coupon{background:#fff;color:#203555;border-color:#cfe1e5}
+.coupon .panel-inner{border:1px solid #203555;padding:24px 20px}
+.coupon-logo{width:48%;max-width:180px;filter:none}
+.coupon-feature{grid-template-columns:1fr 38%;gap:12px;margin:18px -20px 0;padding:18px 20px;background:#edf3f5}
+.coupon-feature .eyebrow{color:#203555;font-family:Arial,sans-serif;letter-spacing:.06em;font-size:.875rem}
+.coupon-feature h2{font-size:clamp(2.8rem,13vw,4.2rem)}
+.coupon .coupon-welcome{color:#203555;font-size:1.125rem;line-height:1.25}
+.coupon-cocktail{object-fit:cover;height:175px;border-radius:60px 60px 4px 4px;filter:none}
+.coupon-ticket{margin-top:18px;border-color:#20355555}
+.coupon-code small{font-size:.875rem}
+.coupon .reward-terms{font: .875rem/1.5 Arial,sans-serif;color:#48586d}
+.coupon .deco{width:100%;max-width:320px}
+.coupon h3{font:400 2rem/1.1 Cormorant,Georgia,serif;margin:20px 0 6px}
+#guest-form{text-align:left;border-top:1px solid #20355533;margin-top:12px;padding-top:4px}
+#guest-form .form-intro{font-size:1.1rem;margin-bottom:20px}
+#guest-form>label:not(.check-label){display:block;font: .9375rem/1.4 Arial,sans-serif;margin:16px 0 6px}
+#guest-form input:not([type=checkbox]),#guest-form select{width:100%;height:50px;border:1px solid #20355566;border-radius:4px;background:#fff;color:#203555;font:1rem Arial,sans-serif;padding:12px}
+#guest-form select{appearance:none;padding-right:34px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='m1 1 5 5 5-5' fill='none' stroke='%23203555' stroke-width='2'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center}
+#guest-form input:focus-visible,#guest-form select:focus-visible{outline:2px solid #203555;outline-offset:2px}
+.check-label{display:flex;align-items:flex-start;gap:10px;font: .875rem/1.55 Arial,sans-serif;margin:18px 0}
+.check-label input{margin:2px 0 0;min-width:20px;min-height:20px;accent-color:#203555;flex-shrink:0}
+.form-links{font: .875rem/1.5 Arial,sans-serif}
+a{color:inherit;text-underline-offset:3px}
+#guest-form .deco{display:block;margin:20px auto 0}
+#form-status,#wallet-status{font:1rem/1.4 Arial,sans-serif}
+.wallet-note{font: .875rem/1.5 Arial,sans-serif;color:#48586d}
+.wallet-badge-space{padding:8px;margin:16px auto;background:white;width:max-content}
+.wallet-button{display:block;padding:0;margin:0;background:none;border:0;line-height:0}
+.wallet-button img{display:block;width:160px;height:auto}
+.wallet-button:disabled{opacity:1;cursor:wait}
+@media(max-height:650px){.intro-note{margin:6px 0;font-size:1rem}.age-note{margin:4px}.hero{margin-bottom:8px}.hero-logo{width:48%;left:26%}}
+@media(min-width:800px){body{background:radial-gradient(ellipse at 50% 30%,#203555,#080e18)}.table{border-inline:1px solid #cfe1e533}}
+.sign-wrap{display:flex;flex-direction:column-reverse;gap:22px;margin-top:0;filter:none}
+.hero-logo{position:static;transform:none;width:34%;max-width:155px;margin:0 auto;padding:5px;box-shadow:none;border:0}
+.sign-inner{padding:25px 4% 32px}
+.hero-cards{margin-top:-4%}
+@media(max-height:650px){.sign-wrap{gap:12px}.hero-logo{width:26%}.sign-inner{padding:17px 3% 23px}.intro-note{max-width:280px}}
+.info-page{max-width:700px;margin:30px auto;background:white;color:#203555;padding:30px clamp(20px,5vw,48px);min-height:90dvh}
+.info-page>img{display:block;margin:28px auto}
+.info-page h1{font:400 2.5rem/1.1 Cormorant,Georgia,serif;transform:none;text-shadow:none;text-transform:none}
+.info-page h2{margin-top:28px;text-shadow:none;font-size:1.5rem}
+.info-page p{font:1rem/1.6 Arial,sans-serif}
+.coupon.registering .coupon-feature,.coupon.registering .coupon-ticket{display:none}
+.coupon.registering .coupon-logo{width:30%;max-width:115px}
+.coupon.registering #guest-form{margin-top:18px}
+h1{font-size:clamp(36px,12vw,70px)}
+.coupon-cocktail{object-fit:contain;border-radius:0;filter:drop-shadow(2px 6px 5px #20355520)}

@@ -14,10 +14,11 @@ const symbols = { S: '♠', H: '♥', C: '♣', D: '♦' };
 const suitNames = { S: 'spades', H: 'hearts', C: 'clubs', D: 'diamonds' };
 const names = { A: 'Ace', J: 'Jack', Q: 'Queen', K: 'King' };
 const rewards = {
-  blackjack: ['Blackjack', 'Free drink'],
-  win: ['You win', '10% off'],
-  loss: ['A little luck anyway', '5% off'],
-  push: ['Push', '5% off']
+  blackjack: ['A perfect opening', '50% off', 'A house original or draft. The house salutes you.'],
+  twentyone: ['Twenty-one. Nicely played.', '50% off', 'Buy any drink, get 50% off a house original or draft.'],
+  win: ['That’s your hand', '$4 off', 'A house original or draft. Here’s to a good hand.'],
+  loss: ['Still a reason to cheers', '$2 off', 'A house original or draft. A little something from us.'],
+  push: ['All square', 'Let’s redeal', 'A tie means another hand, on the house.']
 };
 const columns = (...ys) => ys.flatMap(y => [[32, y], [68, y]]);
 const pips = {
@@ -31,6 +32,10 @@ const pips = {
 };
 let hand;
 let busy = false;
+let guestToken;
+let walletEnabled = false;
+let claimId;
+fetch('/api/guest').then(r => r.json()).then(config => { walletEnabled = config.appleWalletEnabled === true; }).catch(() => {});
 
 function cardFace(code) {
   const suit = code.slice(-1);
@@ -124,11 +129,25 @@ async function revealHole(container, code, animate) {
 
 function showCoupon() {
   if (!hand?.outcome) return;
-  const [heading, reward] = rewards[hand.outcome];
+  const [heading, reward, detail] = rewards[hand.outcome];
+  const push = hand.outcome === 'push';
+  if (claimId !== hand.id) {
+    coupon.classList.remove('registering');
+    claimId = hand.id;
+    guestToken = null;
+    byId('guest-form').hidden = true;
+    byId('wallet-step').hidden = true;
+    byId('claim').hidden = false;
+    byId('form-status').textContent = '';
+  }
   byId('outcome').textContent = heading;
   byId('reward').textContent = reward;
+  byId('reward-detail').textContent = detail;
   byId('reason').textContent = hand.reason;
-  byId('code').textContent = hand.code;
+  byId('code').textContent = hand.code || 'FREE REDEAL';
+  byId('claim-section').hidden = push;
+  replay.hidden = !push;
+  coupon.querySelector('.reward-terms').hidden = push;
   if (!coupon.open && !rules.open) coupon.showModal();
 }
 
@@ -218,6 +237,46 @@ async function move(action) {
 }
 
 byId('hero-cards').append(makeCard('AS'), makeCard(null));
+byId('claim').addEventListener('click', () => {
+  coupon.classList.add('registering');
+  byId('claim').hidden = true;
+  byId('guest-form').hidden = false;
+  byId('guest-name').focus();
+});
+byId('guest-form').addEventListener('submit', async event => {
+  event.preventDefault();
+  const form = event.currentTarget;
+  if (!form.reportValidity()) return;
+  const submit = byId('save-guest');
+  if (submit.disabled) return;
+  submit.disabled = true;
+  byId('form-status').textContent = 'Saving your details…';
+  try {
+    const data = new FormData(form);
+    const res = await fetch('/api/guest', {method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({name:data.get('name'),phone:data.get('phone'),event:data.get('event'),smsConsent:data.get('smsConsent')==='on',ageConfirmed:data.get('age')==='on',handId:hand.id,revision:hand.revision})});
+    const result = await res.json();
+    if (!res.ok) throw new Error(result.error || 'We couldn’t save your details. Please try again.');
+    guestToken = result.guestToken;
+    byId('guest-form').hidden = true;
+    byId('wallet-step').hidden = false;
+    byId('wallet-message').textContent = 'Your details are saved. Thanks for joining us.';
+    byId('wallet-badge-space').hidden = !walletEnabled;
+    byId('wallet-note').textContent = walletEnabled ? 'Open this page on your iPhone to add your reward to Apple® Wallet.' : 'Wallet saving is coming soon. This reward preview cannot be redeemed yet.';
+  } catch(error) { byId('form-status').textContent = error.message; }
+  finally { submit.disabled = false; }
+});
+byId('apple-wallet').addEventListener('click', async () => {
+  const button = byId('apple-wallet');
+  if (button.disabled) return;
+  button.disabled = true;
+  try {
+    const res = await fetch('/api/wallet', {method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({guestToken,handId:hand.id,platform:'apple',requestId:crypto.randomUUID()})});
+    const result = await res.json();
+    if (!res.ok) throw new Error(result.error || 'Please try again.');
+    location.assign(result.url);
+  } catch(error) { byId('wallet-status').textContent = error.message; }
+  finally { button.disabled = false; }
+});
 play.addEventListener('click', () => move('deal'));
 replay.addEventListener('click', () => move('deal'));
 hit.addEventListener('click', () => move('hit'));
