@@ -144,7 +144,6 @@ function showCoupon() {
   byId('reward').textContent = reward;
   byId('reward-detail').textContent = detail;
   byId('reason').textContent = hand.reason;
-  byId('code').textContent = hand.code || 'FREE REDEAL';
   byId('claim-section').hidden = push;
   replay.hidden = !push;
   coupon.querySelector('.reward-terms').hidden = push;

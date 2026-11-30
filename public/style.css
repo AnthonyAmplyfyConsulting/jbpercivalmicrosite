@@ -178,3 +178,10 @@ a{color:inherit;text-underline-offset:3px}
 .coupon.registering #guest-form{margin-top:18px}
 h1{font-size:clamp(36px,12vw,70px)}
 .coupon-cocktail{object-fit:contain;border-radius:0;filter:drop-shadow(2px 6px 5px #20355520)}
+/* Original transparent brand lockup floats across the Blackjack marquee. */
+.sign-wrap{display:block;position:relative;margin-top:95px}
+.hero-logo{position:absolute;z-index:2;top:0;left:50%;transform:translate(-50%,-68%);width:78%;max-width:370px;margin:0;padding:0;background:none;border:0;box-shadow:none;filter:drop-shadow(0 4px 8px #0007);pointer-events:none}
+.sign-inner{padding:58px 3% 34px}
+.hero{margin-bottom:30px}
+.age-note{margin-top:18px}
+@media(max-height:650px){.sign-wrap{margin-top:74px}.hero-logo{width:72%;max-width:290px}.sign-inner{padding:44px 3% 25px}.hero{margin-bottom:18px}.age-note{margin-top:10px}}
