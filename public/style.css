@@ -181,19 +181,12 @@ body:has(#intro:not([hidden])){background:#070c14}
 #staff-redemption{margin-top:28px;padding-top:22px;border-top:1px solid #20355533}
 #staff-redemption label{display:block;font:1rem Arial,sans-serif;margin-bottom:8px}
 #staff-pin{display:block;width:100%;max-width:320px;min-height:48px;margin:auto;padding:12px;font:1rem Arial,sans-serif;background:white;color:#203555;border:1px solid #20355566;border-radius:4px}
-.reward-pour{--fill:0%;position:fixed;inset:0;width:100vw;max-width:none;height:100dvh;max-height:none;margin:0;padding:0;border:0;overflow:hidden;background:#fff;color:#203555;overscroll-behavior:none}
-.reward-pour::backdrop{background:#fff}
-.pour-liquid{position:absolute;inset:0;background:linear-gradient(160deg,#28476c,#203555 55%,#142940);transform:translateY(calc(100% - var(--fill)));transition:transform .7s cubic-bezier(.22,.61,.36,1);will-change:transform}
-.pour-wave{position:absolute;top:-39px;left:0;width:200%;height:80px;fill:#28476c;animation:pour-sway 3.6s linear infinite}
-.pour-copy{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:22px;padding:24px;text-align:center}
-.pour-number{font:400 clamp(6rem,25vw,11rem)/1 Poiret,Georgia,serif;font-variant-numeric:tabular-nums;letter-spacing:-.065em;min-width:4ch}
-.pour-copy p{font: .8125rem/1.5 Arial,sans-serif;letter-spacing:.17em;text-transform:uppercase;margin:0}
-.pour-copy-light{color:#fff;clip-path:inset(calc(100% - var(--fill)) 0 0);transition:clip-path .7s cubic-bezier(.22,.61,.36,1)}
-.pour-liquid i{position:absolute;bottom:6%;left:22%;width:7px;height:7px;border:1px solid #cfe1e566;border-radius:50%;animation:pour-bubble 4.8s ease-in infinite;opacity:0}
-.pour-liquid i:nth-of-type(2){left:72%;width:11px;height:11px;animation-delay:1.4s}
-.pour-liquid i:nth-of-type(3){left:57%;width:5px;height:5px;animation-delay:2.8s}
-.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
-body:has(.reward-pour[open]){overflow:hidden}
-@keyframes pour-sway{to{transform:translateX(-50%)}}
-@keyframes pour-bubble{15%{opacity:.7}85%{opacity:.25}to{transform:translate(14px,-65vh);opacity:0}}
-@media(prefers-reduced-motion:reduce){.pour-wave,.pour-liquid i{animation:none}.pour-liquid,.pour-copy-light{transition-duration:.1s}}
+/* A moving glint follows the button edge while the request is pending. */
+.button-trace{display:none;position:absolute;inset:-1px;width:calc(100% + 2px);height:calc(100% + 2px);overflow:visible;pointer-events:none;z-index:2;filter:drop-shadow(0 0 4px #59a9e5) drop-shadow(0 0 1px #203555)}
+.button-trace path{fill:none;stroke:#d9f2ff;stroke-width:2;vector-effect:non-scaling-stroke;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:18 82;animation:button-trace 1.9s linear infinite}
+.button-loading:disabled{opacity:1;cursor:wait}
+.button-loading .button-trace{display:block}
+.wallet-button{position:relative}
+.wallet-button .button-trace{inset:-5px;width:calc(100% + 10px);height:calc(100% + 10px)}
+@keyframes button-trace{from{stroke-dashoffset:100}to{stroke-dashoffset:0}}
+@media(prefers-reduced-motion:reduce){.button-trace path{animation:none;stroke-dasharray:none;stroke-opacity:.8}}
