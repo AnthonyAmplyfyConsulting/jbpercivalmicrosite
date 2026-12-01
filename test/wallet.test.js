@@ -50,6 +50,8 @@ test('a PKCS12 identity signs a valid detached CMS manifest and branded pass',()
   assert.equal(pass.passTypeIdentifier,passType);assert.equal(pass.organizationName,'J.B. Percival Co.');
   assert.equal(pass.serialNumber,'JBP-'+couponId);assert.equal(pass.coupon.primaryFields[0].value,'50% off');
   assert.equal(pass.barcodes[0].message,'https://example.test/redeem.html?coupon='+couponId);
+  assert.equal(pass.featuredActions[0].type,'viewOffersRewards');
+  assert.equal(pass.featuredActions[0].url,pass.barcodes[0].message);
   assert.equal(pass.expirationDate,new Date(coupon.expiresAt).toISOString());
   for(const [name,digest] of Object.entries(manifest)) assert.equal(forge.md.sha1.create().update(Buffer.from(files[name]).toString('binary')).digest().toHex(),digest);
   for(const value of Object.values(files)) assert.equal(Buffer.from(value).includes(Buffer.from('PRIVATE KEY')),false);
