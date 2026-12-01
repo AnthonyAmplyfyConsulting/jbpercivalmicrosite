@@ -21,11 +21,11 @@ function doPost(e) {
     // Prefix text with an apostrophe so spreadsheet formulas cannot be injected.
     const text = value => "'" + String(value || '').slice(0,250);
     if (data.action === 'guest') {
-      if (!data.smsConsent || !['Vinyl Night','House Happy Hour','Karaoke','Other'].includes(data.event)) return output({ok:false});
+      if (typeof data.smsConsent !== 'boolean' || !['Vinyl Night','House Happy Hour','Karaoke','Other'].includes(data.event)) return output({ok:false});
       const previous = index < 0 ? Array(12).fill('') : sheet.getRange(row,1,1,12).getValues()[0];
       const now = new Date();
       sheet.getRange(row,1,1,12).setValues([[
-        text(data.phone),text(data.name),text(data.event),true,now,
+        text(data.phone),text(data.name),text(data.event),data.smsConsent,now,
         previous[5] || now,previous[6] || '',Number(previous[7]) || 0,
         Number(previous[8]) || 0,text(data.reward),text(data.handId),text(data.consentVersion)
       ]]);

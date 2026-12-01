@@ -13,9 +13,11 @@ test('phone formats normalize to one identity; invalid and foreign inputs fail',
   assert.equal(normalizePhone('+1 203-555-0123'),'+12035550123');
   for (const phone of ['123','+44 20 7946 0123','1111111111']) assert.throws(()=>normalizePhone(phone));
 });
-test('guest validation requires explicit consent, age, name and a real event',()=>{
+test('guest validation allows no SMS consent but requires age, name and a real event',()=>{
   assert.equal(validateGuest(valid).smsConsent,true);
-  for (const change of [{smsConsent:false},{smsConsent:'true'},{ageConfirmed:false},{name:''},{event:'Unknown'}]) assert.throws(()=>validateGuest({...valid,...change}));
+  assert.equal(validateGuest({...valid,smsConsent:false}).smsConsent,false);
+  assert.equal(validateGuest({...valid,smsConsent:undefined}).smsConsent,false);
+  for (const change of [{smsConsent:'true'},{ageConfirmed:false},{name:''},{event:'Unknown'}]) assert.throws(()=>validateGuest({...valid,...change}));
 });
 test('guest tokens reject edits and expiry',async()=>{
   const token=await signGuest({phone:'+12035550123',exp:Date.now()+10000},secret);
@@ -28,7 +30,7 @@ test('server saves the reward from the session and permits repeat phone submissi
   const store={read:async()=>({revision:1,state:JSON.stringify(round)})};
   const calls=[];const sync=async(env,data)=>calls.push(data);
   for (const phone of [valid.phone,'+1 203-555-0123']) {
-    const response=await handleGuest(request({...valid,phone,handId:round.id,revision:1,reward:'forged'}),store,env,sync);
+    const response=await handleGuest(request({...valid,phone,smsConsent:false,handId:round.id,revision:1,reward:'forged'}),store,env,sync);
     assert.equal(response.status,200);
     assert.ok((await response.json()).guestToken);
   }
@@ -36,6 +38,7 @@ test('server saves the reward from the session and permits repeat phone submissi
   assert.equal(calls[0].phone,calls[1].phone);
   assert.equal(calls[0].reward,'blackjack');
   assert.equal(calls[0].action,'guest'); // No wallet tally before pass issuance.
+  assert.equal(calls[0].smsConsent,false);
 });
 test('unfinished, pushed, foreign-session, forged-revision and cross-origin claims fail',async()=>{
   const round=deal(['10S','10H','8C','8D'].reverse());

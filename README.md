@@ -21,7 +21,7 @@ Rewards do not discount classics such as the Espresso Martini.
 https://docs.google.com/spreadsheets/d/1PyRmuGcBvvKyXtDJOcXeDAkrVJu0gdWkLJ8v9HoLtZI/edit
 
 The Guests tab has one row per normalized US phone number. The form collects
-name, phone, event preference, age confirmation and affirmative SMS consent.
+name, phone, event preference, age confirmation and optional SMS consent.
 The server verifies the current session's completed hand and derives the reward
 from stored game state. Client-supplied rewards are never trusted.
 

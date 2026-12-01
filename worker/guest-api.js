@@ -1,7 +1,7 @@
 import { publicHand } from './game.js';
 import { walletConfigured } from './wallet-config.js';
 
-export const consentVersion = 'jbp-sms-2026-11-30';
+export const consentVersion = 'jbp-sms-optional-2026-12-01';
 export const events = ['Vinyl Night', 'House Happy Hour', 'Karaoke', 'Other'];
 const headers = {'cache-control':'no-store','x-content-type-options':'nosniff'};
 const json = (body, status = 200) => Response.json(body, {status, headers});
@@ -17,8 +17,9 @@ export function validateGuest(data) {
   const name = typeof data?.name === 'string' ? data.name.trim().replace(/\s+/g, ' ') : '';
   if (name.length < 2 || name.length > 80 || /[\x00-\x1f]/.test(name)) throw new Error('Please enter your name.');
   if (!events.includes(data.event)) throw new Error('Please choose an event.');
-  if (data.smsConsent !== true || data.ageConfirmed !== true) throw new Error('Please confirm you’re 21+ and review the text consent.');
-  return {name, phone:normalizePhone(data.phone), event:data.event, smsConsent:true, consentVersion};
+  if (data.ageConfirmed !== true) throw new Error('Please confirm you’re 21 or older.');
+  if (data.smsConsent != null && typeof data.smsConsent !== 'boolean') throw new Error('Please review the text consent option.');
+  return {name, phone:normalizePhone(data.phone), event:data.event, smsConsent:data.smsConsent === true, consentVersion};
 }
 
 function base64url(bytes) {

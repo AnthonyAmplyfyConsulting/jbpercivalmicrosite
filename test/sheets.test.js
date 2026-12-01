@@ -38,6 +38,8 @@ test('Sheet upserts phone identities, retains first registration, counts repeats
   assert.equal(sheets.Guests.rows.length,2);
   assert.equal(sheets.Guests.rows[1][5],first);
   assert.equal(sheets.Guests.rows[1][7],0);
+  assert.equal(send({...guest,smsConsent:false}).ok,true);
+  assert.equal(sheets.Guests.rows[1][3],false);
   const request={action:'wallet-request',phone:guest.phone,platform:'apple',handId:'hand-1',requestId:'11111111-1111-1111-1111-111111111111'};
   assert.equal(send(request).ok,true);
   // Historical Sheets rows can contain a numeric phone after +1 coercion.

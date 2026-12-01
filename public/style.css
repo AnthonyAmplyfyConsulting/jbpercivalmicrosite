@@ -157,7 +157,6 @@ a{color:inherit;text-underline-offset:3px}
 .wallet-badge-space{padding:8px;margin:16px auto;background:white;width:max-content}
 .wallet-button{display:block;padding:0;margin:0;background:none;border:0;line-height:0}
 .wallet-button img{display:block;width:160px;height:auto}
-#claim.wallet-button{margin:16px auto;padding:8px}
 .wallet-button:disabled{opacity:1;cursor:wait}
 @media(min-width:800px){body{background:radial-gradient(ellipse at 50% 30%,#203555,#080e18)}.table{border-inline:1px solid #cfe1e533}}
 .info-page{max-width:700px;margin:30px auto;background:white;color:#203555;padding:30px clamp(20px,5vw,48px);min-height:90dvh}
