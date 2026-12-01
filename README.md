@@ -93,3 +93,17 @@ Logos: client-supplied RGB brand assets. Cocktail cutout retained from the origi
 Apple badge source: https://developer.apple.com/assets/elements/badges/add-to-apple-wallet/add-to-apple-wallet.svg
 Apple badge: unmodified Apple-provided artwork. Badge guidelines:
 https://developer.apple.com/wallet/add-to-apple-wallet-guidelines/
+
+## Fast registration and Sheet delivery
+
+Production saves each registration and Wallet request to a durable Redis outbox
+before responding. Google Sheets delivery runs with Vercel waitUntil, outside
+the guest-facing response. A single owner drains events in order, so the guest
+row always precedes its Wallet tally. Entries have no expiry and are removed
+only after Google confirms success; interrupted deliveries retry with the same
+Wallet request ID. Both functions allow 120 seconds for background work.
+Failed deliveries remain queued and are retried on subsequent registration,
+Wallet, or configuration requests. Monitor the server log for "Google Sheet
+delivery pending"; a persistent Google outage can delay Sheet updates but does
+not discard saved registrations. The Sheet is an eventually consistent view;
+Redis acknowledges the saved registration before the Wallet button appears.

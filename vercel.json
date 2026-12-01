@@ -3,7 +3,11 @@
   "framework": null,
   "outputDirectory": "public",
   "functions": {
+    "api/guest.js": {
+      "maxDuration": 120
+    },
     "api/wallet.js": {
+      "maxDuration": 120,
       "includeFiles": "lib/**"
     }
   }

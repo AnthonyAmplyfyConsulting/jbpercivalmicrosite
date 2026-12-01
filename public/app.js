@@ -40,22 +40,7 @@ fetch('/api/guest').then(r => r.json()).then(config => { walletEnabled = config.
 
 function setButtonLoading(button, loading) {
   button.disabled = loading;
-  button.classList.toggle('button-loading', loading);
   button.setAttribute('aria-busy', String(loading));
-  if (!button.querySelector('.button-trace')) {
-    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    svg.classList.add('button-trace');
-    svg.setAttribute('viewBox', '0 0 100 100');
-    svg.setAttribute('preserveAspectRatio', 'none');
-    svg.setAttribute('aria-hidden', 'true');
-    const path = document.createElementNS(svg.namespaceURI, 'path');
-    path.setAttribute('d', button.classList.contains('deco')
-      ? 'M0 20H2V10H4V0H96V10H98V20H100V80H98V90H96V100H4V90H2V80H0Z'
-      : 'M7 1H93Q99 1 99 7V93Q99 99 93 99H7Q1 99 1 93V7Q1 1 7 1Z');
-    path.setAttribute('pathLength', '100');
-    svg.append(path);
-    button.append(svg);
-  }
 }
 
 function cardFace(code) {
@@ -281,10 +266,7 @@ byId('guest-form').addEventListener('submit', async event => {
     coupon.classList.remove('registering');
     byId('guest-form').hidden = true;
     byId('wallet-step').hidden = false;
-    try {
-      const configResponse = await fetch('/api/guest', {cache:'no-store'});
-      if (configResponse.ok) walletEnabled = (await configResponse.json()).appleWalletEnabled === true;
-    } catch {}
+    walletEnabled = result.appleWalletEnabled === true;
     byId('wallet-badge-space').hidden = !walletEnabled;
     byId('wallet-status').textContent = walletEnabled ? '' : 'Wallet is temporarily unavailable. Please try again shortly.';
   } catch(error) { byId('form-status').textContent = error.message; }

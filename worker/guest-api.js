@@ -73,7 +73,7 @@ export async function handleGuest(request, store, env, sync = sheetsEvent) {
     const recordedAt = new Date().toISOString();
     await sync(env,{action:'guest',...guest,handId:hand.id,reward:hand.outcome,recordedAt});
     const guestToken = await signGuest({purpose:'guest',phone:guest.phone,name:guest.name,handId:hand.id,reward:hand.outcome,exp:Date.now()+86400000},env.GUEST_TOKEN_SECRET);
-    return json({ok:true,guestToken});
+    return json({ok:true,guestToken,appleWalletEnabled:walletConfigured(env)});
   } catch {
     return json({error:'We couldn’t save your details. Please try again.'},503);
   }
