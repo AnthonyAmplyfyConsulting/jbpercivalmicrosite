@@ -41,6 +41,13 @@ Concurrent writes use a ScriptLock. Name and phone cells are written as literal
 text to prevent formula injection. SMS consent has a timestamp and copy version.
 No guest data or credentials belong in Git or browser local storage.
 
+A first-party Secure/HttpOnly/SameSite=Lax cookie stores only a random browser
+identifier for 30 days. Its matching private Redis guest profile remembers the
+validated contact details and optional SMS choice, so subsequent hands skip the
+form without a login. Repeated claims do not refresh the Sheet consent timestamp.
+Clearing the cookie starts a new browser identity, as requested. Cooldowns run on
+the server, survive refreshes, and are independent of the Sheet phone deduplication.
+
 ## Apple Wallet and redemption
 
 Apple Wallet uses the registered identifier `pass.com.amplyfyconsulting.jbpercival`.
@@ -57,9 +64,10 @@ after the guest saves their details. Google Wallet remains a later integration.
 
 `POST /api/wallet` accepts a signed guest token and issues a durable coupon in
 Redis. The reward comes from server-authoritative game state captured in that
-token. One coupon is issued per phone per rolling 7-day period; repeated requests
-return the same coupon and original 14-day expiration. Phone identity keys use
-HMACs. The Sheet keeps one guest row and counts separate pass preparation requests.
+token. Each completed eligible hand gets its own coupon and 14-day expiration;
+retries and re-adds for that same hand return its original coupon. No phone-based
+or nightly issuance limit applies. The browser has a server-enforced 20-minute
+cooldown after a completed non-push hand; pushes redeal immediately. The Sheet keeps one guest row and counts separate pass preparation requests.
 Keep the request UUID unchanged when retrying a failed request so the Sheet
 ledger does not double-count retries. These are issuance-request counts, not
 proof that the visitor completed the Apple Wallet save dialog.

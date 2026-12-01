@@ -75,6 +75,7 @@ export function publicHand(row) {
     player: round.player, playerTotal: score(round.player),
     dealer: round.outcome ? round.dealer : [round.dealer[0], null],
     dealerTotal: round.outcome ? score(round.dealer) : null,
-    reason: round.reason, code: round.code
+    reason: round.reason, code: round.code,
+    nextPlayAt: round.outcome && round.outcome!=='push' && Number.isFinite(round.completedAt) ? round.completedAt+20*60*1000 : null
   };
 }

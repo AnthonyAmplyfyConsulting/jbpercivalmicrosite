@@ -55,7 +55,13 @@ export async function sheetsEvent(env, payload) {
 }
 
 export async function handleGuest(request, store, env, sync = sheetsEvent) {
-  if (request.method === 'GET') return json({appleWalletEnabled: walletConfigured(env)});
+  const session = request.headers.get('cookie')?.match(/(?:^|;\s*)jbp_hand=([a-f0-9-]{36})(?:;|$)/)?.[1];
+  if (request.method === 'GET') {
+    try {
+      const remembered=session && store.readGuest ? !!await store.readGuest(session) : false;
+      return json({appleWalletEnabled:walletConfigured(env),remembered});
+    } catch { return json({appleWalletEnabled:walletConfigured(env),remembered:false}); }
+  }
   if (request.method !== 'POST') return json({error:'Method not allowed.'},405);
   if (request.headers.get('origin') && request.headers.get('origin') !== new URL(request.url).origin) return json({error:'Invalid request origin.'},403);
   if (!env.GOOGLE_SHEETS_WEBHOOK_URL || !env.GOOGLE_SHEETS_WEBHOOK_SECRET || !env.GUEST_TOKEN_SECRET) {
@@ -64,16 +70,23 @@ export async function handleGuest(request, store, env, sync = sheetsEvent) {
   const raw = await request.text();
   if (raw.length > 4096) return json({error:'Request too large.'},413);
   let data, guest;
-  try { data=JSON.parse(raw); guest=validateGuest(data); }
+  try { data=JSON.parse(raw); if(data.remembered!==true)guest=validateGuest(data); }
   catch(error) { return json({error:error.message || 'Please check your details.'},400); }
   try {
-    const session = request.headers.get('cookie')?.match(/(?:^|;\s*)jbp_hand=([a-f0-9-]{36})(?:;|$)/)?.[1];
     const hand = session ? publicHand(await store.read(session)) : null;
     if (!hand || hand.id !== data.handId || hand.revision !== data.revision || !hand.outcome || hand.outcome === 'push') return json({error:'Finish your hand before saving a reward.'},409);
+    if(data.remembered===true) {
+      const saved=store.readGuest ? await store.readGuest(session) : null;
+      if(!saved)return json({error:'Please enter your guest details once for this browser.'},401);
+      guest=validateGuest({...saved,ageConfirmed:true});
+    }
     const recordedAt = new Date().toISOString();
-    await sync(env,{action:'guest',...guest,handId:hand.id,reward:hand.outcome,recordedAt});
+    // Returning guests retain their original consent choice and timestamp.
+    // Their new hand/reward and Wallet count are updated by wallet-request.
+    if(data.remembered!==true)await sync(env,{action:'guest',...guest,handId:hand.id,reward:hand.outcome,recordedAt});
+    if(store.saveGuest)await store.saveGuest(session,guest);
     const guestToken = await signGuest({purpose:'guest',phone:guest.phone,name:guest.name,handId:hand.id,reward:hand.outcome,exp:Date.now()+86400000},env.GUEST_TOKEN_SECRET);
-    return json({ok:true,guestToken,appleWalletEnabled:walletConfigured(env)});
+    return json({ok:true,guestToken,remembered:!!store.saveGuest,appleWalletEnabled:walletConfigured(env)});
   } catch {
     return json({error:'We couldn’t save your details. Please try again.'},503);
   }

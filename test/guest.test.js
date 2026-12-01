@@ -59,3 +59,20 @@ test('sync failure never returns a success token; unconfigured registration is e
   assert.equal(response.status,503);assert.equal((await response.json()).guestToken,undefined);
   assert.equal((await handleGuest(request(data),store,{})).status,503);
 });
+
+test('a browser remembers details and binds a new guest token to each new hand without repeating consent',async()=>{
+  let round=deal(['AS','9D','KD','6S'].reverse()),profile;
+  const store={read:async()=>({revision:1,state:JSON.stringify(round)}),readGuest:async()=>profile,saveGuest:async(id,value)=>{profile=value;}};
+  const syncs=[];
+  const first=await handleGuest(request({...valid,smsConsent:false,handId:round.id,revision:1}),store,env,async(e,d)=>syncs.push(d));
+  assert.equal(first.status,200);assert.equal((await first.json()).remembered,true);
+  const config=await handleGuest(new Request('https://example.test/api/guest',{headers:{cookie:'jbp_hand=12345678-1234-1234-1234-123456789012'}}),store,env);
+  assert.equal((await config.json()).remembered,true);
+  round=deal(['AS','9D','KD','6S'].reverse());
+  const again=await handleGuest(request({remembered:true,handId:round.id,revision:1}),store,env,async(e,d)=>syncs.push(d));
+  const result=await again.json();assert.equal(again.status,200);
+  assert.equal((await verifyGuest(result.guestToken,secret)).handId,round.id);
+  assert.equal(profile.smsConsent,false);assert.equal(syncs.length,1);
+  profile=null;
+  assert.equal((await handleGuest(request({remembered:true,handId:round.id,revision:1}),store,env,async()=>{})).status,401);
+});

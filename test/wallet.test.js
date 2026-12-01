@@ -109,3 +109,14 @@ test('redemption requires the staff code and blocks a second redemption',async()
   assert.equal((await status.json()).status,'redeemed');
   assert.equal((await handleRedeem(post(data,undefined,'redeem'),env,{...store,allowRedemptionAttempt:async()=>false},now)).status,429);
 });
+
+test('Wallet refuses an older coupon that would change this hand’s reward',async()=>{
+  const guest={purpose:'guest',phone:'+12035550123',name:'Test Guest',handId,reward:'win',exp:now+86400000};
+  const guestToken=await signGuest(guest,secret);
+  const response=await handleWallet(post({guestToken,handId,platform:'apple',requestId}),env,{
+    store:{issue:async()=>({...coupon,handId:'old-hand',reward:'loss'})},
+    identity:async()=>({}),sign:async()=>assert.fail('Never sign the wrong reward'),
+    sync:async()=>assert.fail('Never count the wrong reward'),now
+  });
+  assert.equal(response.status,503);assert.equal((await response.json()).url,undefined);
+});

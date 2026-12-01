@@ -36,7 +36,9 @@ let guestToken;
 let walletEnabled = false;
 let claimId;
 let walletRequestId;
-fetch('/api/guest').then(r => r.json()).then(config => { walletEnabled = config.appleWalletEnabled === true; }).catch(() => {});
+let guestRemembered = false;
+let serverClockOffset = 0;
+const guestConfig = fetch('/api/guest').then(r => r.json()).then(config => { walletEnabled = config.appleWalletEnabled === true; if (!guestToken) guestRemembered = config.remembered === true; }).catch(() => {});
 
 function setButtonLoading(button, loading) {
   button.disabled = loading;
@@ -78,12 +80,23 @@ function makeCard(code) {
 
 function updateControls() {
   play.disabled = busy;
-  replay.disabled = busy;
+  updateReplay();
   hit.disabled = busy || !hand || !!hand.outcome;
   stand.disabled = hit.disabled;
   hit.hidden = stand.hidden = !!hand?.outcome;
   rewardAgain.hidden = !hand?.outcome;
 }
+
+function updateReplay() {
+  replay.hidden = !hand?.outcome;
+  const seconds = hand?.outcome && hand.outcome !== 'push' && hand.nextPlayAt
+    ? Math.max(0, Math.ceil((hand.nextPlayAt - Date.now() - serverClockOffset) / 1000)) : 0;
+  replay.disabled = busy || seconds > 0;
+  replay.querySelector('span').textContent = seconds > 0
+    ? `Play again in ${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`
+    : hand?.outcome === 'push' ? 'Deal again' : 'Play again';
+}
+setInterval(() => { if (hand?.outcome) updateReplay(); }, 1000);
 
 function settleCard(card) {
   const rect = card.getBoundingClientRect();
@@ -146,12 +159,13 @@ function showCoupon() {
     byId('wallet-step').hidden = true;
     byId('claim').hidden = false;
     byId('form-status').textContent = '';
+    byId('claim-status').textContent = '';
   }
   byId('outcome').textContent = heading;
   byId('reward').textContent = reward;
   byId('reward-detail').textContent = detail;
   byId('claim-section').hidden = push;
-  replay.hidden = !push;
+  updateReplay();
   coupon.querySelector('.reward-terms').hidden = push;
   if (!coupon.open && !rules.open) coupon.showModal();
 }
@@ -166,6 +180,7 @@ async function render(next, animate = true) {
     return;
   }
 
+  if (Number.isFinite(next.serverNow)) serverClockOffset = next.serverNow - Date.now();
   const isNew = hand?.id !== next.id;
   const player = byId('player');
   const dealer = byId('dealer');
@@ -225,7 +240,7 @@ async function move(action) {
       body: JSON.stringify({ action, revision })
     });
     const body = await res.json().catch(() => ({ error: 'The table could not connect. Try again.' }));
-    if (res.status === 409) {
+    if (res.status === 409 || res.status === 429) {
       await render(body.hand, false);
       byId('status').textContent = body.error;
     } else if (!res.ok) throw new Error(body.error);
@@ -242,11 +257,50 @@ async function move(action) {
 }
 
 byId('hero-cards').append(makeCard('AS'), makeCard(null));
-byId('claim').addEventListener('click', () => {
+function showGuestForm() {
   coupon.classList.add('registering');
   byId('claim').hidden = true;
+  byId('wallet-step').hidden = true;
   byId('guest-form').hidden = false;
+  byId('claim-status').textContent = '';
   byId('guest-name').focus();
+}
+async function saveGuestDetails(details) {
+  const handId = hand.id;
+  const res = await fetch('/api/guest', {method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({...details,handId,revision:hand.revision})});
+  const result = await res.json();
+  if (!res.ok) {
+    const error = new Error(result.error || 'We couldn’t save your details. Please try again.');
+    error.status = res.status; throw error;
+  }
+  if (hand?.id !== handId) throw new Error('Please open your current reward.');
+  guestToken = result.guestToken;
+  guestRemembered = result.remembered === true;
+  coupon.classList.remove('registering');
+  byId('claim').hidden = true;
+  byId('guest-form').hidden = true;
+  byId('wallet-step').hidden = false;
+  walletEnabled = result.appleWalletEnabled === true;
+  byId('wallet-badge-space').hidden = !walletEnabled;
+  byId('wallet-status').textContent = walletEnabled ? '' : 'Wallet is temporarily unavailable. Please try again shortly.';
+}
+byId('claim').addEventListener('click', async () => {
+  const button = byId('claim');
+  if (button.disabled) return;
+  setButtonLoading(button, true);
+  try {
+    await guestConfig;
+    if (!guestRemembered) { showGuestForm(); return; }
+    await saveGuestDetails({remembered:true});
+  } catch(error) {
+    if (error.status === 401) { guestRemembered = false; showGuestForm(); }
+    else byId('claim-status').textContent = error.message;
+  } finally { setButtonLoading(button, false); }
+});
+byId('change-guest').addEventListener('click', () => {
+  byId('guest-form').reset();
+  guestToken = null;
+  showGuestForm();
 });
 byId('guest-form').addEventListener('submit', async event => {
   event.preventDefault();
@@ -258,17 +312,7 @@ byId('guest-form').addEventListener('submit', async event => {
   byId('form-status').textContent = '';
   try {
     const data = new FormData(form);
-    const res = await fetch('/api/guest', {method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({name:data.get('name'),phone:data.get('phone'),event:data.get('event'),smsConsent:data.get('smsConsent')==='on',ageConfirmed:data.get('age')==='on',handId:hand.id,revision:hand.revision})});
-    const result = await res.json();
-    if (!res.ok) throw new Error(result.error || 'We couldn’t save your details. Please try again.');
-    guestToken = result.guestToken;
-    // Keep the earned coupon visible when moving from registration to Wallet.
-    coupon.classList.remove('registering');
-    byId('guest-form').hidden = true;
-    byId('wallet-step').hidden = false;
-    walletEnabled = result.appleWalletEnabled === true;
-    byId('wallet-badge-space').hidden = !walletEnabled;
-    byId('wallet-status').textContent = walletEnabled ? '' : 'Wallet is temporarily unavailable. Please try again shortly.';
+    await saveGuestDetails({name:data.get('name'),phone:data.get('phone'),event:data.get('event'),smsConsent:data.get('smsConsent')==='on',ageConfirmed:data.get('age')==='on'});
   } catch(error) { byId('form-status').textContent = error.message; }
   finally { setButtonLoading(submit, false); }
 });
@@ -282,10 +326,7 @@ byId('apple-wallet').addEventListener('click', async () => {
     const res = await fetch('/api/wallet', {method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({guestToken,handId:hand.id,platform:'apple',requestId:walletRequestId})});
     const result = await res.json();
     if (!res.ok) throw new Error(result.error || 'Please try again.');
-    if (result.reward && rewards[result.reward]) {
-      byId('reward').textContent = rewards[result.reward][1];
-      byId('reward-detail').textContent = rewards[result.reward][2];
-    }
+    if (result.reward !== hand.outcome) throw new Error('Please reopen your reward and try again.');
     walletRequestId = null;
     location.assign(result.url);
   } catch(error) { byId('wallet-status').textContent = error.message; }
