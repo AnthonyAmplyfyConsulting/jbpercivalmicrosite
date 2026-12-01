@@ -15,7 +15,7 @@ function sheet(name) {
       setValues:values=>values.forEach((values,r)=>values.forEach((value,c)=>{rows[row+r-1]??=[];rows[row+r-1][column+c-1]=literal(value);})),
       setNumberFormat:()=>{}
     }),
-    appendRow:values=>rows.push(values), hideSheet:()=>{}
+    appendRow:values=>rows.push(values.map(literal)), hideSheet:()=>{}
   };
   return item;
 }
@@ -40,6 +40,8 @@ test('Sheet upserts phone identities, retains first registration, counts repeats
   assert.equal(sheets.Guests.rows[1][7],0);
   const request={action:'wallet-request',phone:guest.phone,platform:'apple',handId:'hand-1',requestId:'11111111-1111-1111-1111-111111111111'};
   assert.equal(send(request).ok,true);
+  // Historical Sheets rows can contain a numeric phone after +1 coercion.
+  sheets.WalletEvents.rows[1][1]=Number(guest.phone);
   assert.equal(send(request).ok,true);
   assert.equal(send({...request,requestId:'22222222-2222-2222-2222-222222222222'}).ok,true);
   assert.equal(sheets.Guests.rows.length,2);

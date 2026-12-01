@@ -48,7 +48,7 @@ export async function sheetsEvent(env, payload) {
   const response = await fetch(env.GOOGLE_SHEETS_WEBHOOK_URL, {
     method:'POST',headers:{'content-type':'application/json'},
     body:JSON.stringify({...payload,secret:env.GOOGLE_SHEETS_WEBHOOK_SECRET}),
-    signal:AbortSignal.timeout(12000)
+    signal:AbortSignal.timeout(25000)
   });
   if (!response.ok || !(await response.json()).ok) throw new Error('Sheet sync failed.');
 }

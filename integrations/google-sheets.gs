@@ -42,13 +42,16 @@ function doPost(e) {
       }
       const n = ledger.getLastRow()-1;
       const records = n > 0 ? ledger.getRange(2,1,n,5).getValues() : [];
+      // Sheets may coerce older +1 phone values to numbers. Normalize both
+      // historical rows and new text rows before matching the guest identity.
+      const phoneText = value => '+' + String(value).replace(/\D/g,'');
       if (!records.some(record => record[0] === data.requestId)) {
         const record = [data.requestId,data.phone,data.platform,data.handId,new Date()];
-        ledger.appendRow(record); records.push(record);
+        ledger.appendRow([record[0],text(record[1]),record[2],record[3],record[4]]); records.push(record);
       }
       // Recompute from the ledger so retrying after a partial failure never
       // increments twice, and concurrent requests are serialized by the lock.
-      const guestEvents = records.filter(record => record[1] === data.phone);
+      const guestEvents = records.filter(record => phoneText(record[1]) === data.phone);
       const latest = guestEvents[guestEvents.length-1];
       sheet.getRange(row,7,1,3).setValues([[
         latest[4],guestEvents.filter(record=>record[2]==='apple').length,
