@@ -38,6 +38,36 @@ let claimId;
 let walletRequestId;
 fetch('/api/guest').then(r => r.json()).then(config => { walletEnabled = config.appleWalletEnabled === true; }).catch(() => {});
 
+const pour = byId('reward-pour');
+let pourTimer;
+let pourValue = 0;
+function setPour(value) {
+  pourValue = Math.max(pourValue, Math.min(100, value));
+  const percent = Math.floor(pourValue);
+  pour.style.setProperty('--fill', percent + '%');
+  pour.querySelectorAll('[data-pour-number]').forEach(node => { node.textContent = percent + '%'; });
+  byId('pour-progress').setAttribute('aria-valuenow', percent);
+  byId('pour-progress').setAttribute('aria-valuetext', percent === 100 ? 'Ready' : `Preparing your reward, approximately ${percent} percent`);
+}
+function startPour() {
+  clearInterval(pourTimer);
+  pourValue = 0;
+  setPour(0);
+  pour.showModal();
+  requestAnimationFrame(() => setPour(4));
+  // Estimated progress eases toward 94%; only the server response completes it.
+  pourTimer = setInterval(() => setPour(pourValue + (94 - pourValue) * .045), 250);
+}
+async function finishPour(success) {
+  clearInterval(pourTimer);
+  if (success) {
+    setPour(100);
+    await new Promise(resolve => setTimeout(resolve, reduced.matches ? 120 : 750));
+  }
+  pour.close();
+}
+pour.addEventListener('cancel', event => event.preventDefault());
+
 function cardFace(code) {
   const suit = code.slice(-1);
   const rank = code.slice(0, -1);
@@ -250,13 +280,16 @@ byId('guest-form').addEventListener('submit', async event => {
   const submit = byId('save-guest');
   if (submit.disabled) return;
   submit.disabled = true;
+  startPour();
   byId('form-status').textContent = 'Saving your details…';
+  let saved = false;
   try {
     const data = new FormData(form);
     const res = await fetch('/api/guest', {method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({name:data.get('name'),phone:data.get('phone'),event:data.get('event'),smsConsent:data.get('smsConsent')==='on',ageConfirmed:data.get('age')==='on',handId:hand.id,revision:hand.revision})});
     const result = await res.json();
     if (!res.ok) throw new Error(result.error || 'We couldn’t save your details. Please try again.');
     guestToken = result.guestToken;
+    setPour(82);
     // Keep the earned coupon visible when moving from registration to Wallet.
     coupon.classList.remove('registering');
     byId('guest-form').hidden = true;
@@ -267,13 +300,15 @@ byId('guest-form').addEventListener('submit', async event => {
     } catch {}
     byId('wallet-badge-space').hidden = !walletEnabled;
     byId('wallet-status').textContent = walletEnabled ? '' : 'Wallet is temporarily unavailable. Please try again shortly.';
+    saved = true;
   } catch(error) { byId('form-status').textContent = error.message; }
-  finally { submit.disabled = false; }
+  finally { await finishPour(saved); submit.disabled = false; }
 });
 byId('apple-wallet').addEventListener('click', async () => {
   const button = byId('apple-wallet');
   if (button.disabled) return;
   button.disabled = true;
+  startPour();
   walletRequestId ||= crypto.randomUUID();
   try {
     const res = await fetch('/api/wallet', {method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({guestToken,handId:hand.id,platform:'apple',requestId:walletRequestId})});
@@ -285,8 +320,9 @@ byId('apple-wallet').addEventListener('click', async () => {
     }
     byId('wallet-status').textContent = result.reused ? 'Your existing reward is ready to add again.' : 'Opening your Apple Wallet pass…';
     walletRequestId = null;
+    await finishPour(true);
     location.assign(result.url);
-  } catch(error) { byId('wallet-status').textContent = error.message; }
+  } catch(error) { await finishPour(false); byId('wallet-status').textContent = error.message; }
   finally { button.disabled = false; }
 });
 play.addEventListener('click', () => move('deal'));
