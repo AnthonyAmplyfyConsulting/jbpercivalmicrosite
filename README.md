@@ -50,7 +50,7 @@ that the certificate has the correct Pass Type ID, matches its private key,
 is current, and chains to Apple's bundled public WWDR G4 certificate.
 The Team ID comes from the signing certificate.
 
-Set `COUPON_REDEMPTION_PIN` to a strong staff-only code of at least 8 characters.
+Set `COUPON_REDEMPTION_PIN` to the four-digit staff passcode.
 Wallet availability remains false until signing, storage, Sheet sync, guest-token
 and redemption settings are all present. The official Apple badge then appears
 after the guest saves their details. Google Wallet remains a later integration.
@@ -71,7 +71,8 @@ number is put in the QR or public redemption response. Keep the certificate and
 password out of chat, Library uploads, Git, logs and public assets.
 
 The QR opens `/redeem.html`. Staff apply the discount at the POS and enter their
-code to redeem. `POST /api/redeem` checks that code and atomically marks the coupon
+four-digit code; the fourth digit submits automatically and a successful
+redemption turns the screen green. `POST /api/redeem` checks that code and atomically marks the coupon
 used in Redis. Retries cannot redeem it twice. Ten staff authorization attempts
 are allowed per coupon per 15 minutes. Expiration is checked on the server.
 Re-adding a redeemed pass delivers its voided state. Automatic push updates to

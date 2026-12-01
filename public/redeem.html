@@ -1,3 +1,14 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>Your Reward · J.B. Percival Co.</title><link rel="stylesheet" href="/style.css"><script type="module" src="/redeem.js"></script></head>
-<body><main class="info-page redeem-page"><img src="/logo.jpg" width="150" alt="J.B. Percival Co."><p class="eyebrow">A little something from the house</p><h1 id="redemption-reward">Checking your reward…</h1><p id="redemption-detail"></p><p id="redemption-expiry"></p><p id="redemption-status" role="status"></p><form id="staff-redemption" hidden><label for="staff-pin">Staff authorization code</label><input id="staff-pin" type="password" autocomplete="off" minlength="8" maxlength="128" required><p>Staff only. Confirm the discount has been applied before redeeming. This can be used once.</p><button type="submit" class="deco filled"><span>Confirm redemption</span></button></form></main></body></html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="referrer" content="no-referrer"><title>Redeem · J.B. Percival Co.</title><link rel="stylesheet" href="/style.css"><script type="module" src="/redeem.js"></script></head>
+<body class="redemption-body"><main class="redemption-screen">
+<img class="redemption-logo" src="/logo.jpg" width="190" alt="J.B. Percival Co.">
+<svg id="redeemed-check" class="redeemed-check" viewBox="0 0 64 64" aria-hidden="true" hidden><circle cx="32" cy="32" r="29"/><path d="m19 32 9 9 18-19"/></svg>
+<p id="redemption-status" class="passcode-label" role="status" aria-live="polite">Enter passcode</p>
+<form id="staff-redemption" aria-label="Staff redemption passcode">
+<div class="pin-entry"><label for="staff-pin" class="visually-hidden">Four-digit staff passcode</label><input id="staff-pin" type="password" inputmode="none" autocomplete="off" pattern="[0-9]{4}" minlength="4" maxlength="4" aria-label="Four-digit staff passcode" required><div class="pin-dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div></div>
+<div class="pin-keypad" aria-label="Passcode keypad">
+<button type="button" data-digit="1">1</button><button type="button" data-digit="2">2</button><button type="button" data-digit="3">3</button>
+<button type="button" data-digit="4">4</button><button type="button" data-digit="5">5</button><button type="button" data-digit="6">6</button>
+<button type="button" data-digit="7">7</button><button type="button" data-digit="8">8</button><button type="button" data-digit="9">9</button>
+<span></span><button type="button" data-digit="0">0</button><button type="button" id="pin-delete" aria-label="Delete last digit"><svg viewBox="0 0 30 24" aria-hidden="true"><path d="M11 3h16v18H11L2 12Z"/><path d="m15 8 8 8m0-8-8 8"/></svg></button>
+</div></form></main></body></html>

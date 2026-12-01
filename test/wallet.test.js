@@ -18,7 +18,7 @@ const requestId='33333333-3333-4333-8333-333333333333';
 const secret='test-only-secret-not-a-real-credential';
 const now=Date.now();
 const coupon={id:couponId,handId,name:'Test Guest',reward:'blackjack',issuedAt:now,expiresAt:now+14*86400000};
-const env={APPLE_WALLET_P12_BASE64:'test',APPLE_WALLET_P12_PASSWORD:'test',COUPON_REDEMPTION_PIN:'test-staff-code',GUEST_TOKEN_SECRET:secret,GOOGLE_SHEETS_WEBHOOK_URL:'https://example.test',GOOGLE_SHEETS_WEBHOOK_SECRET:'test',UPSTASH_REDIS_REST_URL:'https://redis.test',UPSTASH_REDIS_REST_TOKEN:'test'};
+const env={APPLE_WALLET_P12_BASE64:'test',APPLE_WALLET_P12_PASSWORD:'test',COUPON_REDEMPTION_PIN:'4826',GUEST_TOKEN_SECRET:secret,GOOGLE_SHEETS_WEBHOOK_URL:'https://example.test',GOOGLE_SHEETS_WEBHOOK_SECRET:'test',UPSTASH_REDIS_REST_URL:'https://redis.test',UPSTASH_REDIS_REST_TOKEN:'test'};
 function post(body,origin='https://example.test',path='wallet') {
   return new Request('https://example.test/api/'+path,{method:'POST',headers:{origin,'content-type':'application/json'},body:JSON.stringify(body)});
 }
