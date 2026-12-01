@@ -95,6 +95,17 @@ Apple badge source: https://developer.apple.com/assets/elements/badges/add-to-ap
 Apple badge: unmodified Apple-provided artwork. Badge guidelines:
 https://developer.apple.com/wallet/add-to-apple-wallet-guidelines/
 
+## Wallet location relevance
+
+Wallet passes include J.B. Percival's venue coordinates (41.1420044,
+-73.2572346), verified against the map embedded on the official contact page,
+and a maximum relevance distance of 100 meters. iOS controls whether the pass
+appears on the Lock Screen; this is passive location relevance, not an APNs
+push alert. Redeemed passes downloaded again omit location relevance. Guests
+must re-add previously saved passes to receive new metadata until the pass
+update web service/APNs integration is implemented. Test proximity on a real
+iPhone at the venue; Simulator cannot verify the Lock Screen suggestion.
+
 ## Fast registration and Sheet delivery
 
 Production saves each registration and Wallet request to a durable Redis outbox

@@ -52,6 +52,8 @@ test('a PKCS12 identity signs a valid detached CMS manifest and branded pass',()
   assert.equal(pass.barcodes[0].message,'https://example.test/redeem.html?coupon='+couponId);
   assert.equal(pass.featuredActions[0].type,'viewOffersRewards');
   assert.equal(pass.featuredActions[0].url,pass.barcodes[0].message);
+  assert.deepEqual(pass.locations,[{latitude:41.1420044,longitude:-73.2572346,relevantText:'Nearby on Donnelly Walk.'}]);
+  assert.equal(pass.maxDistance,100);
   assert.equal(pass.expirationDate,new Date(coupon.expiresAt).toISOString());
   for(const [name,digest] of Object.entries(manifest)) assert.equal(forge.md.sha1.create().update(Buffer.from(files[name]).toString('binary')).digest().toHex(),digest);
   for(const value of Object.values(files)) assert.equal(Buffer.from(value).includes(Buffer.from('PRIVATE KEY')),false);
@@ -62,6 +64,7 @@ test('a PKCS12 identity signs a valid detached CMS manifest and branded pass',()
     assert.equal(result.status,0,result.stderr);
   }finally{rmSync(dir,{recursive:true,force:true});}
   assert.equal(passDefinition({...coupon,redeemedAt:now},identity,'https://example.test').voided,true);
+  assert.deepEqual(passDefinition({...coupon,redeemedAt:now},identity,'https://example.test').locations,[]);
 });
 
 test('wallet issuance verifies the guest, counts requests, and re-downloads the same coupon',async()=>{
