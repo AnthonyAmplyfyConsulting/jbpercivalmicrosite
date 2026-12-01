@@ -258,10 +258,18 @@ byId('guest-form').addEventListener('submit', async event => {
     const result = await res.json();
     if (!res.ok) throw new Error(result.error || 'We couldn’t save your details. Please try again.');
     guestToken = result.guestToken;
+    // Keep the earned coupon visible when moving from registration to Wallet.
+    coupon.classList.remove('registering');
     byId('guest-form').hidden = true;
     byId('wallet-step').hidden = false;
-    byId('wallet-message').textContent = 'Your details are saved. Thanks for joining us.';
+    try {
+      const configResponse = await fetch('/api/guest', {cache:'no-store'});
+      if (configResponse.ok) walletEnabled = (await configResponse.json()).appleWalletEnabled === true;
+    } catch {}
+    byId('wallet-message').textContent = 'Your details are saved. Add your coupon below, then show its QR code to your bartender.';
     byId('wallet-badge-space').hidden = !walletEnabled;
+    byId('wallet-title').textContent = walletEnabled ? 'Keep your reward close.' : 'Your details are saved.';
+    if (!walletEnabled) byId('wallet-message').textContent = 'We couldn’t connect to Wallet. Please try again shortly.';
     byId('wallet-note').textContent = walletEnabled ? 'Open this page on your iPhone to add your reward to Apple® Wallet.' : 'Wallet saving is coming soon. This reward preview cannot be redeemed yet.';
   } catch(error) { byId('form-status').textContent = error.message; }
   finally { submit.disabled = false; }
