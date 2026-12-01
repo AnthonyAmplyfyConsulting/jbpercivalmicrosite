@@ -100,7 +100,7 @@ test('redemption requires the staff code and blocks a second redemption',async()
   const store={read:async()=>({...coupon,redeemedAt}),allowRedemptionAttempt:async()=>true,redeem:async()=>redeemedAt?{status:'redeemed'}:(redeemedAt=now,{status:'success',redeemedAt})};
   const data={coupon:couponId,pin:env.COUPON_REDEMPTION_PIN};
   assert.equal((await handleRedeem(post({...data,pin:'wrong'},undefined,'redeem'),env,store,now)).status,403);
-  assert.equal((await handleRedeem(post(data,undefined,'redeem'),env,store,now)).status,200);
+  assert.equal((await handleRedeem(post(data,undefined,'redeem'),{...env,COUPON_REDEMPTION_PIN:' '+env.COUPON_REDEMPTION_PIN+'\n'},store,now)).status,200);
   assert.equal((await handleRedeem(post(data,undefined,'redeem'),env,store,now)).status,409);
   const status=await handleRedeem(new Request('https://example.test/api/redeem?coupon='+couponId),env,store,now);
   assert.equal((await status.json()).status,'redeemed');
