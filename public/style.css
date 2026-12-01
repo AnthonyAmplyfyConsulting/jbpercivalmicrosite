@@ -113,7 +113,6 @@ h2{font-weight:400;margin:0 0 7px;font-size:clamp(1.2rem,4.8vw,1.65rem);text-sha
 .coupon .coupon-welcome{margin:8px 0 0;color:#4b3c3e;font-size:1.05rem}
 .coupon-cocktail{display:block;width:100%;height:clamp(92px,20dvh,160px);object-fit:contain;filter:drop-shadow(2px 6px 5px #6d434136)}
 .coupon-ticket{border-top:1px dashed #857a71;padding:8px 0 11px}
-.coupon-ticket #reason{margin:0 0 8px;color:#50464c}
 .coupon-code{display:grid;gap:5px;margin:0 auto 7px}
 .coupon-code strong{font:400 1.05rem Georgia,serif;letter-spacing:.18em}
 .coupon .demo-label{color:#67575b;margin:0}
@@ -155,10 +154,10 @@ h2{font-weight:400;margin:0 0 7px;font-size:clamp(1.2rem,4.8vw,1.65rem);text-sha
 a{color:inherit;text-underline-offset:3px}
 #guest-form .deco{display:block;margin:20px auto 0}
 #form-status,#wallet-status{font:1rem/1.4 Arial,sans-serif}
-.wallet-note{font: .875rem/1.5 Arial,sans-serif;color:#48586d}
 .wallet-badge-space{padding:8px;margin:16px auto;background:white;width:max-content}
 .wallet-button{display:block;padding:0;margin:0;background:none;border:0;line-height:0}
 .wallet-button img{display:block;width:160px;height:auto}
+#claim.wallet-button{margin:16px auto;padding:8px}
 .wallet-button:disabled{opacity:1;cursor:wait}
 @media(min-width:800px){body{background:radial-gradient(ellipse at 50% 30%,#203555,#080e18)}.table{border-inline:1px solid #cfe1e533}}
 .info-page{max-width:700px;margin:30px auto;background:white;color:#203555;padding:30px clamp(20px,5vw,48px);min-height:90dvh}

@@ -145,7 +145,6 @@ function showCoupon() {
   byId('outcome').textContent = heading;
   byId('reward').textContent = reward;
   byId('reward-detail').textContent = detail;
-  byId('reason').textContent = hand.reason;
   byId('claim-section').hidden = push;
   replay.hidden = !push;
   coupon.querySelector('.reward-terms').hidden = push;
@@ -267,7 +266,7 @@ byId('guest-form').addEventListener('submit', async event => {
       if (configResponse.ok) walletEnabled = (await configResponse.json()).appleWalletEnabled === true;
     } catch {}
     byId('wallet-badge-space').hidden = !walletEnabled;
-    byId('wallet-note').textContent = walletEnabled ? 'Open this page on your iPhone to add your reward to Apple® Wallet.' : 'Wallet saving is coming soon. This reward preview cannot be redeemed yet.';
+    byId('wallet-status').textContent = walletEnabled ? '' : 'Wallet is temporarily unavailable. Please try again shortly.';
   } catch(error) { byId('form-status').textContent = error.message; }
   finally { submit.disabled = false; }
 });
