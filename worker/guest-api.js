@@ -1,5 +1,5 @@
 import { publicHand } from './game.js';
-import { walletConfigured } from './wallet-config.js';
+import { walletConfigured, googleWalletConfigured } from './wallet-config.js';
 
 export const consentVersion = 'jbp-sms-optional-2026-12-01';
 export const events = ['Vinyl Night', 'House Happy Hour', 'Karaoke', 'Other'];
@@ -59,8 +59,8 @@ export async function handleGuest(request, store, env, sync = sheetsEvent) {
   if (request.method === 'GET') {
     try {
       const remembered=session && store.readGuest ? !!await store.readGuest(session) : false;
-      return json({appleWalletEnabled:walletConfigured(env),remembered});
-    } catch { return json({appleWalletEnabled:walletConfigured(env),remembered:false}); }
+      return json({appleWalletEnabled:walletConfigured(env),googleWalletEnabled:googleWalletConfigured(env),remembered});
+    } catch { return json({appleWalletEnabled:walletConfigured(env),googleWalletEnabled:googleWalletConfigured(env),remembered:false}); }
   }
   if (request.method !== 'POST') return json({error:'Method not allowed.'},405);
   if (request.headers.get('origin') && request.headers.get('origin') !== new URL(request.url).origin) return json({error:'Invalid request origin.'},403);
@@ -86,7 +86,7 @@ export async function handleGuest(request, store, env, sync = sheetsEvent) {
     if(data.remembered!==true)await sync(env,{action:'guest',...guest,handId:hand.id,reward:hand.outcome,recordedAt});
     if(store.saveGuest)await store.saveGuest(session,guest);
     const guestToken = await signGuest({purpose:'guest',phone:guest.phone,name:guest.name,handId:hand.id,reward:hand.outcome,exp:Date.now()+86400000},env.GUEST_TOKEN_SECRET);
-    const response=json({ok:true,guestToken,remembered:!!store.saveGuest,appleWalletEnabled:walletConfigured(env)});
+    const response=json({ok:true,guestToken,remembered:!!store.saveGuest,appleWalletEnabled:walletConfigured(env),googleWalletEnabled:googleWalletConfigured(env)});
     const secure=new URL(request.url).protocol==='https:'?'; Secure':'';
     response.headers.set('set-cookie',`jbp_hand=${session}; Path=/; Max-Age=2592000; HttpOnly; SameSite=Lax${secure}`);
     return response;

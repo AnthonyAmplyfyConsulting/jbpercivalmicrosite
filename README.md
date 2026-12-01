@@ -60,7 +60,7 @@ The Team ID comes from the signing certificate.
 Set `COUPON_REDEMPTION_PIN` to the four-digit staff passcode.
 Wallet availability remains false until signing, storage, Sheet sync, guest-token
 and redemption settings are all present. The official Apple badge then appears
-after the guest saves their details. Google Wallet remains a later integration.
+after the guest saves their details. Google Wallet is independently gated by its own settings; see below.
 
 `POST /api/wallet` accepts a signed guest token and issues a durable coupon in
 Redis. The reward comes from server-authoritative game state captured in that
@@ -127,3 +127,21 @@ Wallet, or configuration requests. Monitor the server log for "Google Sheet
 delivery pending"; a persistent Google outage can delay Sheet updates but does
 not discard saved registrations. The Sheet is an eventually consistent view;
 Redis acknowledges the saved registration before the Wallet button appears.
+
+## Google Wallet
+
+Use the AMPLYFY Google Pay & Wallet issuer. Enable Google Wallet API in Google
+Cloud, create a dedicated service account, and authorize its email as Developer
+in the issuer console. In Vercel set GOOGLE_WALLET_ISSUER_ID and
+GOOGLE_WALLET_SERVICE_ACCOUNT_JSON (full service account key JSON, private).
+Set GOOGLE_WALLET_ENABLED=true only for a deliberate test deployment or after
+Google grants publishing access. Redeploy. The generic class is provisioned
+automatically by the server. Google Wallet uses the same Redis coupon ID and
+14-day expiry as Apple Wallet; the staff QR and redemption PIN remain unchanged.
+The Google Sheets ledger already accepts platform 'google'. The pass does not
+contain phone numbers. A redeemed pass is marked inactive when prepared again;
+already-saved passes are not pushed an update automatically, and their QR always
+checks the authoritative live redemption record. Test both wallet buttons on
+real devices and verify that redeeming in one blocks the other before launch.
+Official Google button source:
+https://developers.google.com/static/wallet/images/branding/temp-wallet-primary.png

@@ -209,3 +209,11 @@ body:has(#intro:not([hidden])){background:#070c14}
 .change-guest{display:block;margin:16px auto 0;padding:6px;border:0;background:none;color:#48586d;text-decoration:underline;text-underline-offset:3px;font:.875rem/1.4 Arial,sans-serif}
 #replay{display:block;margin:18px auto 0}
 #replay:disabled{opacity:.65}
+
+/* Official Wallet marks keep their original proportions. */
+.wallet-badge-space{max-width:100%;box-sizing:border-box}
+.wallet-button[hidden],.wallet-badge-space[hidden]{display:none!important}
+#google-wallet{margin-top:8px;max-width:100%}
+#google-wallet:first-child{margin-top:0}
+#google-wallet img{width:266px;max-width:100%;height:auto;min-height:48px;object-fit:contain}
+#apple-wallet{margin-inline:auto}
