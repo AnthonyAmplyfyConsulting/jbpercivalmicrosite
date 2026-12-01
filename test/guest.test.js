@@ -65,6 +65,7 @@ test('a browser remembers details and binds a new guest token to each new hand w
   const store={read:async()=>({revision:1,state:JSON.stringify(round)}),readGuest:async()=>profile,saveGuest:async(id,value)=>{profile=value;}};
   const syncs=[];
   const first=await handleGuest(request({...valid,smsConsent:false,handId:round.id,revision:1}),store,env,async(e,d)=>syncs.push(d));
+  assert.match(first.headers.get('set-cookie'),/Max-Age=2592000; HttpOnly; SameSite=Lax; Secure/);
   assert.equal(first.status,200);assert.equal((await first.json()).remembered,true);
   const config=await handleGuest(new Request('https://example.test/api/guest',{headers:{cookie:'jbp_hand=12345678-1234-1234-1234-123456789012'}}),store,env);
   assert.equal((await config.json()).remembered,true);

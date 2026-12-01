@@ -86,7 +86,10 @@ export async function handleGuest(request, store, env, sync = sheetsEvent) {
     if(data.remembered!==true)await sync(env,{action:'guest',...guest,handId:hand.id,reward:hand.outcome,recordedAt});
     if(store.saveGuest)await store.saveGuest(session,guest);
     const guestToken = await signGuest({purpose:'guest',phone:guest.phone,name:guest.name,handId:hand.id,reward:hand.outcome,exp:Date.now()+86400000},env.GUEST_TOKEN_SECRET);
-    return json({ok:true,guestToken,remembered:!!store.saveGuest,appleWalletEnabled:walletConfigured(env)});
+    const response=json({ok:true,guestToken,remembered:!!store.saveGuest,appleWalletEnabled:walletConfigured(env)});
+    const secure=new URL(request.url).protocol==='https:'?'; Secure':'';
+    response.headers.set('set-cookie',`jbp_hand=${session}; Path=/; Max-Age=2592000; HttpOnly; SameSite=Lax${secure}`);
+    return response;
   } catch {
     return json({error:'We couldn’t save your details. Please try again.'},503);
   }
