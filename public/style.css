@@ -209,3 +209,5 @@ body:has(#intro:not([hidden])){background:#070c14}
 .change-guest{display:block;margin:16px auto 0;padding:6px;border:0;background:none;color:#48586d;text-decoration:underline;text-underline-offset:3px;font:.875rem/1.4 Arial,sans-serif}
 #replay{display:block;margin:18px auto 0}
 #replay:disabled{opacity:.65}
+
+#google-wallet img{width:auto;height:48px}

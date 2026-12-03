@@ -1,0 +1,57 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { generateKeyPairSync,verify } from 'node:crypto';
+import { googleIdentity,googlePass,saveGooglePass,completeGooglePass } from '../lib/google-wallet.js';
+import { googleWalletConfigured } from '../worker/wallet-config.js';
+import { handleWallet } from '../lib/wallet-api.js';
+import { signGuest } from '../worker/guest-api.js';
+const {privateKey,publicKey}=generateKeyPairSync('rsa',{modulusLength:2048});
+const env={GOOGLE_WALLET_ISSUER_ID:'3388000000023240403',GOOGLE_WALLET_SERVICE_ACCOUNT_JSON:JSON.stringify({type:'service_account',client_email:'test@test.iam.gserviceaccount.com',private_key_id:'synthetic-key',private_key:privateKey.export({format:'pem',type:'pkcs8'})}),GUEST_TOKEN_SECRET:'test-secret',GOOGLE_SHEETS_WEBHOOK_URL:'https://example.test',GOOGLE_SHEETS_WEBHOOK_SECRET:'test',COUPON_REDEMPTION_PIN:'1234',KV_REST_API_URL:'https://redis.test',KV_REST_API_TOKEN:'test'};
+const now=Date.now();
+const coupon={id:'11111111-1111-4111-8111-111111111111',handId:'22222222-2222-4222-8222-222222222222',name:'Test Guest',reward:'win',issuedAt:now,expiresAt:now+14*86400000};
+const requestId='33333333-3333-4333-8333-333333333333';
+test('Google pass preserves reward, expiry, canonical redemption and JB branding without phone',()=>{
+ const identity=googleIdentity(env),{passClass,passObject}=googlePass(coupon,identity,'https://example.test');
+ assert.equal(googleWalletConfigured(env),true);
+ assert.equal(googleWalletConfigured({...env,GOOGLE_WALLET_SERVICE_ACCOUNT_JSON:''}),false);
+ assert.match(passClass.title,/\$4 off/);assert.equal(passClass.hexBackgroundColor,'#203555');
+ assert.equal(passObject.validTimeInterval.end.date,new Date(coupon.expiresAt).toISOString());
+ assert.equal(passObject.barcode.value,'https://example.test/redeem.html?coupon='+coupon.id);
+ assert.equal(passObject.appLinkData.webAppLinkInfo.appTarget.targetUri.uri,passObject.barcode.value);
+ assert.equal(passObject.state,'ACTIVE');
+ assert.equal(googlePass({...coupon,redeemedAt:now},identity,'https://example.test').passObject.state,'COMPLETED');
+ assert.equal(JSON.stringify(passObject).includes('phone'),false);
+});
+test('Google creates objects over authenticated REST and signs a small save link; retries update the same object',async()=>{
+ const identity=googleIdentity(env),calls=[];
+ const fetcher=async(url,options)=>{
+  calls.push({url,options});
+  if(url.includes('oauth2'))return Response.json({access_token:'synthetic-token',expires_in:3600});
+  assert.equal(options.headers.authorization,'Bearer synthetic-token');
+  if(options.method==='GET')return Response.json({}, {status:404});
+  if(url.endsWith('offerclass'))return Response.json({reviewStatus:'APPROVED'});
+  if(url.endsWith('offerobject'))return Response.json({}, {status:409});
+  return Response.json({});
+ };
+ const url=await saveGooglePass(coupon,identity,'https://example.test',{fetcher});
+ const jwt=url.split('/').at(-1),[header,body,signature]=jwt.split('.');
+ assert.equal(verify('RSA-SHA256',Buffer.from(header+'.'+body),publicKey,Buffer.from(signature,'base64url')),true);
+ const payload=JSON.parse(Buffer.from(body,'base64url'));
+ assert.equal(payload.aud,'google');assert.equal(payload.payload.offerObjects[0].id,googlePass(coupon,identity,'https://example.test').passObject.id);
+ assert.ok(jwt.length<1800);assert.ok(calls.some(c=>c.options.method==='PATCH'));
+ await completeGooglePass(coupon.id,env,{fetcher});
+ assert.equal(JSON.parse(calls.at(-1).options.body).state,'COMPLETED');
+ await assert.rejects(saveGooglePass(coupon,identity,'https://example.test',{fetcher:async()=>new Response('',{status:403})}));
+});
+test('Google issuance requires signed registration and reuses the Apple coupon without reward changes',async()=>{
+ const guestToken=await signGuest({purpose:'guest',phone:'+12035550123',name:coupon.name,handId:coupon.handId,reward:coupon.reward,exp:now+100000},env.GUEST_TOKEN_SECRET);
+ const request=(token=guestToken)=>new Request('https://example.test/api/google-wallet',{method:'POST',headers:{origin:'https://example.test','content-type':'application/json'},body:JSON.stringify({guestToken:token,handId:coupon.handId,platform:'google',requestId})});
+ const events=[];let signed;
+ const options={platform:'google',store:{issue:async()=>coupon},identity:()=>({}),sign:async c=>{signed=c;return 'https://pay.google.com/gp/v/save/test';},sync:async(e,p)=>events.push(p)};
+ const response=await handleWallet(request(),env,options),body=await response.json();
+ assert.equal(response.status,200);assert.equal(body.reward,'win');assert.equal(body.reused,true);assert.equal(signed.id,coupon.id);assert.equal(events[0].platform,'google');
+ assert.equal((await handleWallet(request('forged'),env,options)).status,403);
+ assert.equal((await handleWallet(request(),env,{...options,store:{issue:async()=>({...coupon,reward:'loss'})}})).status,503);
+ assert.equal((await handleWallet(request(),env,{...options,sign:async()=>{throw Error('Google unavailable');}})).status,503);
+ assert.equal(events.length,1);
+});

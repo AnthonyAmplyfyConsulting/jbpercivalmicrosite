@@ -9,6 +9,9 @@
     "api/wallet.js": {
       "maxDuration": 120,
       "includeFiles": "lib/**"
+    },
+    "api/google-wallet.js": {
+      "maxDuration": 120
     }
   }
 }

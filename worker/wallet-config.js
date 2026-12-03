@@ -11,3 +11,10 @@ export function walletConfigured(env) {
     env.COUPON_REDEMPTION_PIN?.length>=4 && ((env.UPSTASH_REDIS_REST_URL && env.UPSTASH_REDIS_REST_TOKEN) ||
     (env.KV_REST_API_URL && env.KV_REST_API_TOKEN)));
 }
+
+export function googleWalletConfigured(env) {
+  return !!(/^\d+$/.test(env.GOOGLE_WALLET_ISSUER_ID || '') && env.GOOGLE_WALLET_SERVICE_ACCOUNT_JSON &&
+    env.GUEST_TOKEN_SECRET && env.GOOGLE_SHEETS_WEBHOOK_URL && env.GOOGLE_SHEETS_WEBHOOK_SECRET &&
+    env.COUPON_REDEMPTION_PIN?.length>=4 && ((env.UPSTASH_REDIS_REST_URL && env.UPSTASH_REDIS_REST_TOKEN) ||
+    (env.KV_REST_API_URL && env.KV_REST_API_TOKEN)));
+}

@@ -34,11 +34,13 @@ let hand;
 let busy = false;
 let guestToken;
 let walletEnabled = false;
+let googleWalletEnabled = false;
+let googleWalletRequestId;
 let claimId;
 let walletRequestId;
 let guestRemembered = false;
 let serverClockOffset = 0;
-const guestConfig = fetch('/api/guest').then(r => r.json()).then(config => { walletEnabled = config.appleWalletEnabled === true; if (!guestToken) guestRemembered = config.remembered === true; }).catch(() => {});
+const guestConfig = fetch('/api/guest').then(r => r.json()).then(config => { walletEnabled = config.appleWalletEnabled === true; googleWalletEnabled = config.googleWalletEnabled === true; if (!guestToken) guestRemembered = config.remembered === true; }).catch(() => {});
 
 function setButtonLoading(button, loading) {
   button.disabled = loading;
@@ -155,6 +157,7 @@ function showCoupon() {
     claimId = hand.id;
     guestToken = null;
     walletRequestId = null;
+    googleWalletRequestId = null;
     byId('guest-form').hidden = true;
     byId('wallet-step').hidden = true;
     byId('claim').hidden = false;
@@ -281,8 +284,10 @@ async function saveGuestDetails(details) {
   byId('guest-form').hidden = true;
   byId('wallet-step').hidden = false;
   walletEnabled = result.appleWalletEnabled === true;
+  googleWalletEnabled = result.googleWalletEnabled === true;
+  byId('google-wallet-space').hidden = !googleWalletEnabled;
   byId('wallet-badge-space').hidden = !walletEnabled;
-  byId('wallet-status').textContent = walletEnabled ? '' : 'Wallet is temporarily unavailable. Please try again shortly.';
+  byId('wallet-status').textContent = (walletEnabled || googleWalletEnabled) ? '' : 'Wallet is temporarily unavailable. Please try again shortly.';
 }
 byId('claim').addEventListener('click', async () => {
   const button = byId('claim');
@@ -328,6 +333,23 @@ byId('apple-wallet').addEventListener('click', async () => {
     if (!res.ok) throw new Error(result.error || 'Please try again.');
     if (result.reward !== hand.outcome) throw new Error('Please reopen your reward and try again.');
     walletRequestId = null;
+    location.assign(result.url);
+  } catch(error) { byId('wallet-status').textContent = error.message; }
+  finally { setButtonLoading(button, false); }
+});
+byId('google-wallet').addEventListener('click', async () => {
+  const button = byId('google-wallet');
+  if (button.disabled) return;
+  setButtonLoading(button, true);
+  byId('wallet-status').textContent = '';
+  googleWalletRequestId ||= crypto.randomUUID();
+  const currentHandId = hand.id;
+  try {
+    const res = await fetch('/api/google-wallet', {method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({guestToken,handId:currentHandId,platform:'google',requestId:googleWalletRequestId})});
+    const result = await res.json();
+    if (!res.ok) throw new Error(result.error || 'Please try again.');
+    if (hand.id !== currentHandId || result.reward !== hand.outcome) throw new Error('Please reopen your reward and try again.');
+    googleWalletRequestId = null;
     location.assign(result.url);
   } catch(error) { byId('wallet-status').textContent = error.message; }
   finally { setButtonLoading(button, false); }
