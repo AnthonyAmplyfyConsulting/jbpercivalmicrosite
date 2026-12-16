@@ -14,10 +14,10 @@ const symbols = { S: '♠', H: '♥', C: '♣', D: '♦' };
 const suitNames = { S: 'spades', H: 'hearts', C: 'clubs', D: 'diamonds' };
 const names = { A: 'Ace', J: 'Jack', Q: 'Queen', K: 'King' };
 const rewards = {
-  blackjack: ['A perfect opening', '50% off', 'A house original or draft. The house salutes you.'],
-  twentyone: ['Twenty-one. Nicely played.', '50% off', 'Buy any drink, get 50% off a house original or draft.'],
-  win: ['That’s your hand', '$4 off', 'A house original or draft. Here’s to a good hand.'],
-  loss: ['Still a reason to cheers', '$2 off', 'A house original or draft. A little something from us.'],
+  blackjack: ['A perfect opening', '50% off', 'A classic cocktail or draft. The house salutes you.'],
+  twentyone: ['Twenty-one. Nicely played.', '50% off', 'Buy any drink, get 50% off a classic cocktail or draft.'],
+  win: ['That’s your hand', '$4 off', 'A classic cocktail or draft. Here’s to a good hand.'],
+  loss: ['Still a reason to cheers', '$2 off', 'A classic cocktail or draft. A little something from us.'],
   push: ['All square', 'Let’s redeal', 'A tie means another hand, on the house.']
 };
 const columns = (...ys) => ys.flatMap(y => [[32, y], [68, y]]);
