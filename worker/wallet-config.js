@@ -1,9 +1,9 @@
 export const passType = 'pass.com.amplyfyconsulting.jbpercival';
 export const rewardOffers = {
-  blackjack: { title: '50% off', detail: 'One house original or draft.' },
-  twentyone: { title: '50% off', detail: 'Buy any drink, get 50% off one house original or draft.' },
-  win: { title: '$4 off', detail: 'One house original or draft.' },
-  loss: { title: '$2 off', detail: 'One house original or draft.' }
+  blackjack: { title: '50% off', detail: 'One classic cocktail or draft.' },
+  twentyone: { title: '50% off', detail: 'Buy any drink, get 50% off one classic cocktail or draft.' },
+  win: { title: '$4 off', detail: 'One classic cocktail or draft.' },
+  loss: { title: '$2 off', detail: 'One classic cocktail or draft.' }
 };
 export function walletConfigured(env) {
   return !!(env.APPLE_WALLET_P12_BASE64 && env.APPLE_WALLET_P12_PASSWORD &&

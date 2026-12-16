@@ -7,14 +7,13 @@ cocktail imagery, and server-authoritative rewards.
 
 | Result | Reward |
 | --- | --- |
-| Opening blackjack | 50% off one house original or draft |
-| Non-blackjack 21 that beats the dealer | Buy any drink, get 50% off one house original or draft |
-| Other win | $4 off one house original or draft |
-| Loss | $2 off one house original or draft |
+| Opening blackjack | 50% off one classic cocktail or draft |
+| Non-blackjack 21 that beats the dealer | Buy any drink, get 50% off one classic cocktail or draft |
+| Other win | $4 off one classic cocktail or draft |
+| Loss | $2 off one classic cocktail or draft |
 | Push, including matching blackjacks | Free redeal, no coupon |
 
 Dealer stands on every 17. Each hand uses a fresh uniformly shuffled 52-card deck.
-Rewards do not discount classics such as the Espresso Martini.
 
 ## Google Sheet
 
